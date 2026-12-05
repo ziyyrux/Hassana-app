@@ -3,6 +3,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { buildStaticDist } = require('./build');
 const { resolveApkVersion, injectApkVersionIntoHtml } = require('../lib/apk-config');
+const { patchAndroidManifestWidgets, configureAndroidWidgets } = require('../lib/android-widgets');
 
 function normalizeApiOrigin(raw) {
   if (typeof raw !== 'string') return '';
@@ -65,6 +66,8 @@ function patchAndroidManifestXml(xml) {
   if (!/android:supportsRtl\s*=/.test(next)) {
     next = next.replace(/<application(\s)/, '<application android:supportsRtl="true"$1');
   }
+
+  next = patchAndroidManifestWidgets(next);
 
   return next;
 }
@@ -167,6 +170,21 @@ function configureAndroidProject(rootDir = path.resolve(__dirname, '..')) {
 </vector>
 `;
     fs.writeFileSync(path.join(drawableDir, 'ic_stat_hassana.xml'), smallIconXml, 'utf8');
+  }
+
+  configureAndroidWidgets(androidDir);
+
+  if (fs.existsSync(manifestPath)) {
+    const finalManifest = fs.readFileSync(manifestPath, 'utf8');
+    for (const cls of ['PrayerWidgetProvider', 'DuaWidgetProvider', 'AdhkarWidgetProvider']) {
+      if (!finalManifest.includes(cls)) {
+        throw new Error(`Missing widget receiver ${cls} in ${manifestPath}`);
+      }
+    }
+    const exportedCount = (finalManifest.match(/android:exported="true"/g) || []).length;
+    if (exportedCount < 3) {
+      throw new Error(`Expected exported=true on widget receivers in ${manifestPath}`);
+    }
   }
 
   const pluginsJsonPath = path.join(androidDir, 'app', 'src', 'main', 'assets', 'capacitor.plugins.json');

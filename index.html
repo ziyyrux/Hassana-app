@@ -679,6 +679,7 @@ body:has(.zad-bar) .toast{bottom:calc(var(--tab) + 84px + env(safe-area-inset-bo
 <script src="/lib/zad-history.js"></script>
 <script src="/lib/zad-usage.js"></script>
 <script src="/lib/zad-notifications.js"></script>
+<script src="/lib/zad-widgets.js"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -1152,7 +1153,7 @@ function draw(){chk();qStop();ptStop();tabs();let h="";
  $("#app").innerHTML=`<main>${h}</main>`;if(V.s=="qibla")qUpd();if(V.s=="home"){insUpd();ptStart()}if(V.s=="zad")zadInit();else zadUsageStopTimer();zadFabSync()}
 function sq(v){const q=nz(v.trim());$("#hb").hidden=!!q;let r="";if(q){const m=Object.keys(I).filter(id=>nz(I[id][0]+" "+I[id][1]+" "+(I[id][4]||"")).includes(q));r=m.length?cards("lib",m):'<p class="empty">لا نتائج</p>'}$("#res").innerHTML=r}
 function upd(k,id){const e=G("i-"+k);if(!e)return;const b=e.querySelector(".cnt");b.textContent=lab(k,id);b.classList.toggle("done",isd(k,id));e.classList.toggle("done",isd(k,id));const p=e.querySelector(".prog i");if(p)p.style.width=wd(k,id)+"%"}
-function after(){logDay();if(V.s=="daily"){$("#dh").innerHTML=dhead();const w=document.querySelector(".welc");if(w&&started(V.g))w.remove()}}
+function after(){logDay();if(V.s=="daily"){$("#dh").innerHTML=dhead();const w=document.querySelector(".welc");if(w&&started(V.g))w.remove()}if(typeof widgetSyncState==="function")widgetSyncState()}
 function hit(k,id){const n=I[id][2],c=cnt[k]||0,was=isd(k,id),g=V.g,w=V.s=="daily"?pct(g):null;
  if(n==1)cnt[k]=c?0:1;else if(n>1){if(c>=n)return;cnt[k]=c+1}else cnt[k]=c+1;
  ls.set("cnt",cnt);vib(isd(k,id)?[20,40,20]:12);upd(k,id);after();
@@ -1209,7 +1210,7 @@ function dayOpen(k){
 function dayClose(){const e=G("dayp");if(!e)return;e.removeAttribute("id");e.classList.add("out");document.body.style.overflow="";setTimeout(()=>e.remove(),400);const f=dayOpen.f;if(f&&f.focus)f.focus()}
 addEventListener("keydown",e=>{if(e.key==="Escape")dayClose()});
 function rs(k,id){cnt[k]=0;ls.set("cnt",cnt);upd(k,id);after()}
-function restart(){CM[V.g].ids.forEach(id=>delete cnt[V.g+":"+id]);ls.set("cnt",cnt);logDay();draw()}
+function restart(){CM[V.g].ids.forEach(id=>delete cnt[V.g+":"+id]);ls.set("cnt",cnt);logDay();draw();if(typeof widgetSyncState==="function")widgetSyncState()}
 function tf(id,b){const i=fav.indexOf(id);i<0?fav.push(id):fav.splice(i,1);ls.set("fav",fav);if(V.s=="fav"){draw();return}b.classList.remove("on");void b.offsetWidth;b.classList.toggle("on",i<0);b.setAttribute("aria-pressed",i<0)}
 function cp(id){const d=I[id],t=d[0]+(d[1]?"\n("+d[1]+")":"");(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("تم النسخ"),()=>toast("تعذّر النسخ"))}
 function cyc(n){return n%33||(n?33:0)}
@@ -1320,13 +1321,13 @@ function ptRender(){const e=G("pt");if(!e)return;const l=ls.get("loc",null),er=p
  <div class="pf"><label for="pm">طريقة الحساب</label><select class="sel" id="pm" onchange="pmSet(this.value)"><option value="auto"${PM[cur]?"":" selected"}>تلقائي – ${esc(PM[au].n)}</option>${Object.keys(PM).map(k=>`<option value="${k}"${k==cur?" selected":""}>${esc(PM[k].n)}</option>`).join("")}</select></div>
  <p class="note" style="margin-top:14px">الموقع: ${dgr(l[0],"شمالًا","جنوبًا")}، ${dgr(l[1],"شرقًا","غربًا")}</p>${er}
  <div class="pt-acts"><button class="ghost" onclick="ptLocate()"${ptBusy?" disabled":""}>${ptBusy?"جارٍ تحديد الموقع…":"تحديث الموقع"}</button><button class="ghost" onclick="go('notif')">تنبيهات الصلاة</button></div>`}
-function pmSet(v){ls.set("pm",v);ptC={};ptRender();if(typeof notifSyncSchedule==="function")notifSyncSchedule(true)}
+function pmSet(v){ls.set("pm",v);ptC={};ptRender();if(typeof notifSyncSchedule==="function")notifSyncSchedule(true);if(typeof widgetSyncState==="function")widgetSyncState()}
 function ptLocate(sil){
  if(!navigator.geolocation){ptErr="الموقع غير مدعوم في هذا المتصفح.";ptRender();return}
  if(!sil){ptBusy=true;ptErr="";ptRender()}
  navigator.geolocation.getCurrentPosition(x=>{
   const o=ls.get("loc",null),c=[x.coords.latitude,x.coords.longitude],ch=!o||Math.abs(o[0]-c[0])>.005||Math.abs(o[1]-c[1])>.005;
-  ls.set("loc",c);ls.set("locT",Date.now());ptBusy=false;ptErr="";if(ch||!sil)ptRender();if(ch&&typeof notifSyncSchedule==="function")notifSyncSchedule(true);if(V.s==="notif")draw()},
+  ls.set("loc",c);ls.set("locT",Date.now());ptBusy=false;ptErr="";if(ch||!sil)ptRender();if(ch&&typeof notifSyncSchedule==="function")notifSyncSchedule(true);if(typeof widgetSyncState==="function")widgetSyncState();if(V.s==="notif")draw()},
  e=>{ptBusy=false;if(!sil)ptErr=e&&e.code===1?"لم يُسمح بالوصول إلى الموقع. فعّل إذن الموقع لهذا التطبيق من إعدادات المتصفح ثم أعد المحاولة.":"تعذّر تحديد الموقع. تأكد من تفعيل خدمة الموقع (GPS) ثم حاول مجددًا.";ptRender()},
  {timeout:15000,maximumAge:sil?36e5:0})}
 /* تحديث الموقع تلقائيًا عند فتح التطبيق إن كان الإذن ممنوحًا مسبقًا */
@@ -1509,7 +1510,7 @@ async function apkRefreshUrl(force){
 function apkModalBody(){
  const native=zadIsNativeApp(),url=apkGetUrl();
  if(native){
-  const upToDate=apkCheckedRemote&&apkServerVersion&&!apkHasUpdate();
+  const upToDate=apkCheckedRemote&&!apkHasUpdate();
   const cta=apkLoadingUrl&&!url
    ?`<p class="note" style="margin:6px 0 0">جارٍ التحقق من رابط التحديث...</p>`
    :(upToDate
@@ -2383,6 +2384,114 @@ ${permHint}${locHint}
 <script>
 document.body.style.overflow="hidden";
 function swClose(){const e=document.getElementById("sw");if(!e||e.classList.contains("out"))return;e.classList.add("out");document.body.style.overflow="";try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}setTimeout(()=>{e.remove();if(typeof apkAutoUpdatePopup==="function")apkAutoUpdatePopup()},400)}
+
+let _widgetPlugCache=null;
+function widgetPlugin(){
+ if(_widgetPlugCache)return _widgetPlugCache;
+ const cap=window.Capacitor;
+ if(!cap)return null;
+ if(cap.Plugins&&cap.Plugins.HassanaWidgets){
+  _widgetPlugCache=cap.Plugins.HassanaWidgets;
+  return _widgetPlugCache;
+ }
+ if(typeof cap.registerPlugin==="function"&&zadIsNativeApp()){
+  _widgetPlugCache=cap.registerPlugin("HassanaWidgets");
+  return _widgetPlugCache;
+ }
+ return null;
+}
+function widgetSyncState(){
+ const plug=widgetPlugin();
+ if(!plug||typeof plug.syncState!=="function"||!window.ZadWidgets)return;
+ try{
+  const payload=window.ZadWidgets.buildWidgetSyncPayload({
+   loc:ls.get("loc",null),
+   pmKey:pmKey(),
+   dayKey:today(),
+   progress:{
+    morning:pct("morning"),
+    evening:pct("evening"),
+    sleep:pct("sleep"),
+    wake:pct("wake")
+   }
+  });
+  plug.syncState(payload).catch(()=>{});
+ }catch{}
+}
+function widgetDismissOverlays(){
+ const sw=G("sw");
+ if(sw)sw.remove();
+ const sp=G("sp");
+ if(sp)sp.remove();
+ const apkM=G("apk-modal");
+ if(apkM)apkM.remove();
+ document.body.style.overflow="";
+}
+function widgetOpenTarget(raw){
+ if(!window.ZadWidgets)return false;
+ const target=window.ZadWidgets.normalizeWidgetTarget(raw);
+ if(!target)return false;
+ widgetDismissOverlays();
+ if(target==="daily"){
+  V.g=auto();
+  go("daily");
+  return true;
+ }
+ if(target==="duas"){
+  go("grp","duas");
+  return true;
+ }
+ if(target==="prayer"){
+  go("home");
+  requestAnimationFrame(()=>{
+   const pt=G("pt");
+   if(pt)pt.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"});
+  });
+  return true;
+ }
+ return false;
+}
+(function widgetInit(){
+ if(window.ZadWidgets){
+  const urlTarget=window.ZadWidgets.readUrlWidgetTarget(location.search);
+  if(urlTarget){
+   widgetOpenTarget(urlTarget);
+   try{
+    const u=new URL(location.href);
+    u.searchParams.delete("widget");
+    history.replaceState(null,"",u.pathname+(u.search||"")+(u.hash||""));
+   }catch{}
+  }
+ }
+ const plug=widgetPlugin();
+ if(plug&&typeof plug.consumeLaunchTarget==="function"){
+  plug.consumeLaunchTarget().then(res=>{
+   if(res&&res.target)widgetOpenTarget(res.target);
+  }).catch(()=>{});
+ }
+ window.addEventListener("hassanaWidgetLaunch",ev=>{
+  const raw=ev&&ev.detail;
+  const parsed=typeof raw==="string"?(()=>{try{return JSON.parse(raw)}catch{return{target:raw}}})():raw;
+  const t=parsed&&parsed.target?parsed.target:"";
+  if(t){
+   widgetOpenTarget(t);
+   if(plug&&typeof plug.consumeLaunchTarget==="function"){
+    plug.consumeLaunchTarget().catch(()=>{});
+   }
+  }
+ });
+ document.addEventListener("visibilitychange",()=>{
+  if(!document.hidden){
+   widgetSyncState();
+   if(plug&&typeof plug.consumeLaunchTarget==="function"){
+    plug.consumeLaunchTarget().then(res=>{
+     if(res&&res.target)widgetOpenTarget(res.target);
+    }).catch(()=>{});
+   }
+  }
+ });
+ widgetSyncState();
+})();
 </script>
 
 <script>
@@ -2393,6 +2502,8 @@ function swClose(){const e=document.getElementById("sw");if(!e||e.classList.cont
   window.addEventListener("load",function(){
    navigator.serviceWorker.register("/sw.js").catch(function(){});
   });
+ }else if("serviceWorker" in navigator&&isNative){
+  navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});
  }
 })();
 </script>

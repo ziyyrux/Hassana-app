@@ -34,6 +34,10 @@ app.get('/lib/zad-notifications.js', (req, res) => {
   res.sendFile(path.join(__dirname, 'lib', 'zad-notifications.js'));
 });
 
+app.get('/lib/zad-widgets.js', (req, res) => {
+  res.sendFile(path.join(__dirname, 'lib', 'zad-widgets.js'));
+});
+
 app.get(['/', '/index.html'], (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
