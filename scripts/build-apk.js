@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { buildStaticDist } = require('./build');
+const { resolveApkVersion, injectApkVersionIntoHtml } = require('../lib/apk-config');
 
 function normalizeApiOrigin(raw) {
   if (typeof raw !== 'string') return '';
@@ -68,15 +69,24 @@ function patchAndroidManifestXml(xml) {
   return next;
 }
 
-function prepareApkDist(rootDir = path.resolve(__dirname, '..'), apiOrigin = process.env.HASSANA_API_ORIGIN || '') {
+function prepareApkDist(
+  rootDir = path.resolve(__dirname, '..'),
+  apiOrigin = process.env.HASSANA_API_ORIGIN || '',
+  apkVersion = ''
+) {
   const distDir = buildStaticDist(rootDir);
   const cleanOrigin = normalizeApiOrigin(apiOrigin);
+  const cleanVersion = apkVersion ? String(apkVersion).trim() : resolveApkVersion({ rootDir });
+  const indexPath = path.join(distDir, 'index.html');
+  let html = fs.readFileSync(indexPath, 'utf8');
   if (cleanOrigin) {
-    const indexPath = path.join(distDir, 'index.html');
-    const html = fs.readFileSync(indexPath, 'utf8');
-    fs.writeFileSync(indexPath, injectApiOriginIntoHtml(html, cleanOrigin), 'utf8');
+    html = injectApiOriginIntoHtml(html, cleanOrigin);
   }
-  return { distDir, apiOrigin: cleanOrigin };
+  if (cleanVersion) {
+    html = injectApkVersionIntoHtml(html, cleanVersion);
+  }
+  fs.writeFileSync(indexPath, html, 'utf8');
+  return { distDir, apiOrigin: cleanOrigin, apkVersion: cleanVersion };
 }
 
 function resizePng(srcPath, destPath, size) {

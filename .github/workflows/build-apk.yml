@@ -19,6 +19,7 @@ jobs:
       contents: write
     env:
       HASSANA_API_ORIGIN: ${{ github.event.inputs.api_origin || vars.HASSANA_API_ORIGIN || 'https://hassana-sandy.vercel.app' }}
+      HASSANA_APK_VERSION: ${{ github.sha }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
