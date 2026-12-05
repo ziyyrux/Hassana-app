@@ -1510,7 +1510,7 @@ async function apkRefreshUrl(force){
 function apkModalBody(){
  const native=zadIsNativeApp(),url=apkGetUrl();
  if(native){
-  const upToDate=apkCheckedRemote&&!apkHasUpdate();
+  const upToDate=apkCheckedRemote&&apkServerVersion&&!apkHasUpdate();
   const cta=apkLoadingUrl&&!url
    ?`<p class="note" style="margin:6px 0 0">جارٍ التحقق من رابط التحديث...</p>`
    :(upToDate
@@ -2502,8 +2502,6 @@ function widgetOpenTarget(raw){
   window.addEventListener("load",function(){
    navigator.serviceWorker.register("/sw.js").catch(function(){});
   });
- }else if("serviceWorker" in navigator&&isNative){
-  navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});
  }
 })();
 </script>

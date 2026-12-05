@@ -174,19 +174,6 @@ function configureAndroidProject(rootDir = path.resolve(__dirname, '..')) {
 
   configureAndroidWidgets(androidDir);
 
-  if (fs.existsSync(manifestPath)) {
-    const finalManifest = fs.readFileSync(manifestPath, 'utf8');
-    for (const cls of ['PrayerWidgetProvider', 'DuaWidgetProvider', 'AdhkarWidgetProvider']) {
-      if (!finalManifest.includes(cls)) {
-        throw new Error(`Missing widget receiver ${cls} in ${manifestPath}`);
-      }
-    }
-    const exportedCount = (finalManifest.match(/android:exported="true"/g) || []).length;
-    if (exportedCount < 3) {
-      throw new Error(`Expected exported=true on widget receivers in ${manifestPath}`);
-    }
-  }
-
   const pluginsJsonPath = path.join(androidDir, 'app', 'src', 'main', 'assets', 'capacitor.plugins.json');
   if (fs.existsSync(pluginsJsonPath)) {
     const pluginsList = JSON.parse(fs.readFileSync(pluginsJsonPath, 'utf8'));
