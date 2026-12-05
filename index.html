@@ -640,6 +640,12 @@ body:has(.zad-bar) .toast{bottom:calc(var(--tab) + 84px + env(safe-area-inset-bo
 .apk-top:active{transform:scale(.96);background:var(--g-down)}
 .apk-top .ic{width:17px;height:17px;flex:none}
 .apk-m-steps{margin:12px 0 0;padding:10px 12px;border-radius:var(--r-s);background:color-mix(in srgb,var(--ink) 4%,transparent);border:1px solid var(--line);font-size:12.5px;line-height:1.7;color:var(--mute)}
+.apk-upd-note{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:9px 12px;border-radius:var(--r-s);background:color-mix(in srgb,var(--gold) 12%,transparent);border:1px solid color-mix(in srgb,var(--gold) 36%,var(--line));font:500 13.5px/1.5 var(--f-head);color:var(--accent)}
+.apk-upd-note .ic{width:17px;height:17px;flex:none}
+.apk-file-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px;padding:10px 12px;border-radius:var(--r-s);background:color-mix(in srgb,var(--ink) 4%,transparent);border:1px solid var(--line);font-size:13px;color:var(--ink)}
+.apk-file-tag{flex:none;font-size:12px;color:var(--mute)}
+.apk-file-name{direction:ltr;unicode-bidi:isolate;font:500 13px/1.4 var(--f-head);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.apk-later{width:100%;margin-top:8px;min-height:42px}
 @media (hover:hover) and (pointer:fine){.apk-top:hover{border-color:var(--gold);background:var(--g-down)}}
 @media (max-width:420px){.top-acts .back{width:38px;height:38px}.apk-top{height:38px;padding:0 11px;font-size:12.5px}}
 /* ── الإشعارات والتنبيهات ── */
@@ -1424,7 +1430,7 @@ function zadApiUrl(path){
  const origin=zadApiOrigin();
  return origin?origin+path:path;
 }
-let apkCachedUrl="",apkLoadingUrl=false,apkCheckError=false,apkCheckedRemote=false;
+let apkCachedUrl="",apkLoadingUrl=false,apkCheckError=false,apkCheckedRemote=false,apkAutoPrompted=false;
 function apkResolveUrl(raw){
  const s=(raw||"").trim();
  if(!s)return "";
@@ -1486,7 +1492,10 @@ function apkModalBody(){
   const cta=apkLoadingUrl&&!url
    ?`<p class="note" style="margin:6px 0 0">جارٍ التحقق من رابط التحديث...</p>`
    :(url
-    ?`<a class="zintro-cta" href="${esc(url)}" download="Hassana-Android.apk" target="_blank" rel="noopener noreferrer">${ic("dl")}<span>تنزيل التحديث (APK)</span></a>
+    ?`<div class="apk-upd-note">${ic("dl")}<span>يوجد تحديث متاح لتطبيق حسنة</span></div>
+      <div class="apk-file-row"><span class="apk-file-tag">ملف التنزيل</span><span class="apk-file-name">Hassana-Android.apk</span></div>
+      <a class="zintro-cta" href="${esc(url)}" download="Hassana-Android.apk" target="_blank" rel="noopener noreferrer">${ic("dl")}<span>تنزيل التحديث (APK)</span></a>
+      <button type="button" class="ghost apk-later" onclick="apkModalClose()">لاحقًا</button>
       <div class="apk-m-steps">١. بعد تنزيل الملف افتحه من الإشعارات أو مدير الملفات.<br>٢. اختر «تحديث» عند ظهور الطلب لتثبيت النسخة الأحدث دون فقدان بياناتك.</div>`
     :`<p class="note" style="margin:0 0 14px;text-align:start;line-height:1.8">${apkCheckError?"تعذّر الاتصال بخادم التحديثات الآن. تأكد من اتصالك بالإنترنت ثم أعد المحاولة.":"رابط ملف التحديث غير متاح حاليًا على الخادم."}</p>
       <button type="button" class="zintro-cta" onclick="apkRefreshUrl(true)">إعادة التحقق من التحديث</button>`);
@@ -1511,12 +1520,25 @@ function apkModalRender(){
 }
 function apkModalOpen(){
  if(G("apk-modal")||G("sp")||G("sw")||G("dayp")||G("hcp")||G("zad-intro")||G("zad-hist"))return;
+ apkAutoPrompted=true;
  apkModalOpen.f=document.activeElement;
  document.body.insertAdjacentHTML("beforeend",`<div class="sw" id="apk-modal" role="dialog" aria-modal="true" aria-labelledby="apk-mt" onclick="if(event.target===this)apkModalClose()"><div class="dpc zintro" id="apk-mcard">${apkModalBody()}</div></div>`);
  document.body.style.overflow="hidden";
  const x=G("apk-mx");
  if(x)x.focus();
  apkRefreshUrl();
+}
+function apkAutoUpdatePopup(){
+ if(!zadIsNativeApp()||apkAutoPrompted)return;
+ if(!apkGetUrl())return;
+ apkModalOpen();
+}
+function apkInitStartupCheck(){
+ if(!zadIsNativeApp())return;
+ apkRefreshUrl().then(()=>{
+  if(!G("sw"))apkAutoUpdatePopup();
+ });
+ if(!G("sw"))setTimeout(apkAutoUpdatePopup,180);
 }
 function apkModalClose(noFocus){
  const e=G("apk-modal");
@@ -1984,6 +2006,7 @@ async function zadSend(overrideText,isRetry){
 })();
 
 draw();
+apkInitStartupCheck();
 
 /* ── الإشعارات والتنبيهات (أندرويد APK + المتصفح) ── */
 let notifSettings=window.ZadNotifications?window.ZadNotifications.loadSettings(localStorage):{enabled:false,prayer:{enabled:true,offsetMinutes:0,prayers:{fajr:true,dhuhr:true,asr:true,maghrib:true,isha:true}},morning:{enabled:true,time:"06:30"},evening:{enabled:true,time:"17:00"},sleep:{enabled:false,time:"22:30"},khetma:{enabled:false,time:"20:00"},fridaySalawat:{enabled:true,time:"10:00"}};
@@ -2333,7 +2356,7 @@ ${permHint}${locHint}
 
 <script>
 document.body.style.overflow="hidden";
-function swClose(){const e=document.getElementById("sw");if(!e)return;e.classList.add("out");document.body.style.overflow="";try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}setTimeout(()=>e.remove(),400)}
+function swClose(){const e=document.getElementById("sw");if(!e||e.classList.contains("out"))return;e.classList.add("out");document.body.style.overflow="";try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}setTimeout(()=>{e.remove();if(typeof apkAutoUpdatePopup==="function")apkAutoUpdatePopup()},400)}
 </script>
 
 <script>
