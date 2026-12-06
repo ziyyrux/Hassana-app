@@ -38,6 +38,10 @@ app.get('/lib/zad-widgets.js', (req, res) => {
   res.sendFile(path.join(__dirname, 'lib', 'zad-widgets.js'));
 });
 
+app.get('/lib/zad-custom.js', (req, res) => {
+  res.sendFile(path.join(__dirname, 'lib', 'zad-custom.js'));
+});
+
 app.get(['/', '/index.html'], (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });

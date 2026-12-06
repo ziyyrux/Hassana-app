@@ -72,6 +72,18 @@ function patchAndroidManifestXml(xml) {
   return next;
 }
 
+function patchAndroidBuildGradle(gradle, options = {}) {
+  if (typeof gradle !== 'string' || !gradle.trim()) return gradle;
+  const rawRun = options.versionCode != null ? options.versionCode : (process.env.HASSANA_APK_VERSION_CODE || process.env.GITHUB_RUN_NUMBER || '');
+  const parsed = Number.parseInt(String(rawRun).trim(), 10);
+  if (!Number.isFinite(parsed) || parsed <= 0) return gradle;
+  const code = Math.max(1, 100 + parsed);
+  const verName = `1.0.${parsed}`;
+  let next = gradle.replace(/(\bversionCode\s+)\d+/, `$1${code}`);
+  next = next.replace(/(\bversionName\s+["'])[^"']*(["'])/, `$1${verName}$2`);
+  return next;
+}
+
 function prepareApkDist(
   rootDir = path.resolve(__dirname, '..'),
   apiOrigin = process.env.HASSANA_API_ORIGIN || '',
@@ -126,6 +138,15 @@ function configureAndroidProject(rootDir = path.resolve(__dirname, '..')) {
     }
   }
 
+  const gradlePath = path.join(androidDir, 'app', 'build.gradle');
+  if (fs.existsSync(gradlePath)) {
+    const currentGradle = fs.readFileSync(gradlePath, 'utf8');
+    const patchedGradle = patchAndroidBuildGradle(currentGradle);
+    if (patchedGradle !== currentGradle) {
+      fs.writeFileSync(gradlePath, patchedGradle, 'utf8');
+    }
+  }
+
   const resDir = path.join(androidDir, 'app', 'src', 'main', 'res');
   const icon512 = path.join(rootDir, 'public', 'icons', 'icon-512.png');
   const icon192 = path.join(rootDir, 'public', 'icons', 'icon-192.png');
@@ -174,6 +195,19 @@ function configureAndroidProject(rootDir = path.resolve(__dirname, '..')) {
 
   configureAndroidWidgets(androidDir);
 
+  if (fs.existsSync(manifestPath)) {
+    const finalManifest = fs.readFileSync(manifestPath, 'utf8');
+    for (const cls of ['PrayerWidgetProvider', 'DuaWidgetProvider', 'AdhkarWidgetProvider']) {
+      if (!finalManifest.includes(cls)) {
+        throw new Error(`Missing widget receiver ${cls} in ${manifestPath}`);
+      }
+    }
+    const exportedCount = (finalManifest.match(/android:exported="true"/g) || []).length;
+    if (exportedCount < 3) {
+      throw new Error(`Expected exported=true on widget receivers in ${manifestPath}`);
+    }
+  }
+
   const pluginsJsonPath = path.join(androidDir, 'app', 'src', 'main', 'assets', 'capacitor.plugins.json');
   if (fs.existsSync(pluginsJsonPath)) {
     const pluginsList = JSON.parse(fs.readFileSync(pluginsJsonPath, 'utf8'));
@@ -202,6 +236,7 @@ module.exports = {
   normalizeApiOrigin,
   injectApiOriginIntoHtml,
   patchAndroidManifestXml,
+  patchAndroidBuildGradle,
   prepareApkDist,
   configureAndroidProject,
 };

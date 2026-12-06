@@ -1,6 +1,6 @@
 // Service Worker – حسنة (offline support)
 // غيّر رقم الإصدار عند كل تحديث للتطبيق حتى يصل التحديث للمستخدمين
-const VERSION = 'hasana-v25';
+const VERSION = 'hasana-v29';
 const PAGES = VERSION + '-pages';
 const ASSETS = VERSION + '-assets';
 
@@ -27,11 +27,14 @@ async function precacheStaticShell() {
     '/manifest.json',
     '/icons/icon-192.png',
     '/icons/icon-512.png',
+    '/icons/logo-transparent.png',
+    '/assets/aistudio/file_00000000ab4c81f4a4f16195c38363ee_a5eaba5d.png',
     '/lib/zad-format.js',
     '/lib/zad-history.js',
     '/lib/zad-usage.js',
     '/lib/zad-notifications.js',
     '/lib/zad-widgets.js',
+    '/lib/zad-custom.js',
   ];
   await Promise.all(urls.map((u) =>
     fetch(u).then((r) => (r.ok ? cache.put(u, r) : null)).catch(() => {})
