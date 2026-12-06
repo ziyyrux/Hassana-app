@@ -521,11 +521,17 @@ main{animation-fill-mode:backwards}
 .top-zad img{width:26px;height:26px;object-fit:contain;display:block}
 :root[data-theme="light"] .top-zad img{filter:brightness(.74) contrast(1.08)}
 /* ── زاد (مساعد حسنة الإسلامي) ── */
-.zad-fab{position:fixed;top:0;left:0;z-index:25;display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:var(--p-fill);border:1.5px solid color-mix(in srgb,var(--gold) 65%,transparent);box-shadow:var(--p-sh),0 8px 24px rgba(12,42,35,.32);-webkit-backdrop-filter:var(--blur-s);backdrop-filter:var(--blur-s);touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab;will-change:transform;transition:opacity .2s ease,box-shadow .2s ease}
-.zad-fab[hidden]{display:none}
-.zad-fab.dragging{cursor:grabbing;transition:none;box-shadow:var(--p-sh),0 14px 30px rgba(12,42,35,.46)}
+.zad-fab-wrap{position:fixed;top:0;left:0;z-index:25;width:54px;height:54px;will-change:transform}
+.zad-fab-wrap[hidden]{display:none}
+.zad-fab{position:relative;display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:var(--p-fill);border:1.5px solid color-mix(in srgb,var(--gold) 65%,transparent);box-shadow:var(--p-sh),0 8px 24px rgba(12,42,35,.32);-webkit-backdrop-filter:var(--blur-s);backdrop-filter:var(--blur-s);touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab;transition:opacity .2s ease,box-shadow .2s ease}
+.zad-fab-wrap.dragging .zad-fab{cursor:grabbing;transition:none;box-shadow:var(--p-sh),0 14px 30px rgba(12,42,35,.46)}
 .zad-fab:active:not(.dragging){box-shadow:var(--p-sh),0 4px 14px rgba(12,42,35,.3)}
 .zad-fab img{width:30px;height:30px;object-fit:contain;pointer-events:none;display:block}
+.zad-fab-x{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);z-index:2;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--surface);color:var(--ink);border:1.5px solid color-mix(in srgb,var(--gold) 55%,var(--line));box-shadow:0 3px 10px rgba(0,0,0,.28);touch-action:manipulation;transition:transform .14s ease,background .2s ease,opacity .15s ease}
+.zad-fab-x::after{content:"";position:absolute;inset:-7px}
+.zad-fab-x .ic{width:12px;height:12px;stroke-width:2.3}
+.zad-fab-x:active{transform:translateX(-50%) scale(.9)}
+.zad-fab-wrap.dragging .zad-fab-x{pointer-events:none;opacity:.55}
 .zintro{width:min(410px,100%);padding:22px 20px 20px;border-radius:var(--r-l)}
 .zintro-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
 .zintro-id{display:flex;align-items:center;gap:12px;min-width:0}
@@ -764,7 +770,7 @@ body:has(.zad-bar) .toast{bottom:calc(var(--tab) + 84px + env(safe-area-inset-bo
 </head>
 <body>
 <div id="app"></div>
-<button type="button" id="zad-fab" class="zad-fab" aria-label="تحدث مع زاد" title="تحدث مع زاد" hidden><img src="/assets/aistudio/file_00000000ab4c81f4a4f16195c38363ee_a5eaba5d.png" alt="زاد" width="30" height="30" draggable="false"></button>
+<div id="zad-fab-wrap" class="zad-fab-wrap" hidden><button type="button" id="zad-fab" class="zad-fab" aria-label="تحدث مع زاد" title="تحدث مع زاد"><img src="/assets/aistudio/file_00000000ab4c81f4a4f16195c38363ee_a5eaba5d.png" alt="زاد" width="30" height="30" draggable="false"></button><button type="button" id="zad-fab-close" class="zad-fab-x" aria-label="إخفاء أيقونة زاد" title="إخفاء أيقونة زاد" onclick="event.stopPropagation();zadSetFabHidden(true)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
 <nav class="tabbar" aria-label="التنقل الرئيسي"><div id="tabs"></div><div class="dots" id="dots"></div></nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="sw" id="sw" role="dialog" aria-modal="true" aria-label="الصلاة على النبي"><div class="swc"><div><h2>صلِّ على النبي ﷺ</h2><div class="ln"></div></div><div class="ls"><p>الصلاة والسلام عليك يا رسول الله.</p><p>الصلاة والسلام عليك يا حبيب الله.</p><p>الصلاة والسلام عليك يا حبيبي يا رسول الله.</p><p>الصلاة والسلام عليك يا خير خلق الله.</p><p>الصلاة والسلام عليك وعلى آل بيتك وصحبك والتابعين من أولياء الله.</p></div><button onclick="swClose()">صليت على النبي</button></div></div>
@@ -1370,7 +1376,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ls.get("d
  const ORD=TABS.map(t=>t[0]);
  document.addEventListener("touchstart",e=>{
   const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now();
-  ok=e.touches.length==1&&ORD.includes(V.s)&&!G("sw")&&!G("sp")&&!G("dayp")&&!G("zad-intro")&&!G("ded-m")&&!G("cs-m")&&!G("cd-m")&&!G("cc-m")&&!e.target.closest(".chips,input,textarea,select,.zad-bar,.zad-fab,.tabbar")},{passive:true});
+  ok=e.touches.length==1&&ORD.includes(V.s)&&!G("sw")&&!G("sp")&&!G("dayp")&&!G("zad-intro")&&!G("ded-m")&&!G("cs-m")&&!G("cd-m")&&!G("cc-m")&&!e.target.closest(".chips,input,textarea,select,.zad-bar,.zad-fab-wrap,.zad-fab,.tabbar")},{passive:true});
  document.addEventListener("touchend",e=>{
   if(!ok)return;ok=false;
   const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;
@@ -1705,23 +1711,23 @@ function apkInstallWebFallback(){
 function zadClampPos(pos){
  const vw=window.innerWidth||390,vh=window.innerHeight||844;
  if(window.ZadFormat&&typeof window.ZadFormat.clampFabPos==="function"){
-  return pos?window.ZadFormat.clampFabPos(pos,vw,vh):window.ZadFormat.getDefaultFabPos(vw,vh);
+  return pos?window.ZadFormat.clampFabPos(pos,vw,vh,54,108):window.ZadFormat.getDefaultFabPos(vw,vh,54,108);
  }
- const mx=Math.max(12,vw-66),my=Math.max(12,vh-150);
+ const mx=Math.max(12,vw-66),my=Math.max(12,vh-162);
  return pos?{x:Math.min(mx,Math.max(12,Math.round(pos.x))),y:Math.min(my,Math.max(12,Math.round(pos.y)))}:{x:16,y:my};
 }
 function zadFabApplyPos(pos){
- const fab=G("zad-fab");
- if(!fab)return;
+ const wrap=G("zad-fab-wrap")||G("zad-fab");
+ if(!wrap)return;
  const p=zadClampPos(pos);
- fab.style.transform=`translate3d(${p.x}px, ${p.y}px, 0)`;
+ wrap.style.transform=`translate3d(${p.x}px, ${p.y}px, 0)`;
  return p;
 }
 function zadFabSync(){
- const fab=G("zad-fab");
- if(!fab)return;
+ const wrap=G("zad-fab-wrap")||G("zad-fab");
+ if(!wrap)return;
  const show=!zadFabHidden&&V.s!=="zad";
- fab.hidden=!show;
+ wrap.hidden=!show;
  if(show)zadFabApplyPos(zadFabPos);
 }
 function zadSetFabHidden(hidden,fromIntro){
@@ -1734,7 +1740,7 @@ function zadSetFabHidden(hidden,fromIntro){
  }else if(V.s==="zad"){
   draw();
  }
- toast(zadFabHidden?"تم إخفاء الأيقونة العائمة":"تم إظهار الأيقونة العائمة");
+ toast(zadFabHidden?"تم إخفاء أيقونة زاد · لإعادتها اضغط شعار زاد بالأعلى":"تم إظهار الأيقونة العائمة");
 }
 function zadResetFabPos(){
  zadFabPos=null;
@@ -2109,8 +2115,13 @@ async function zadSend(overrideText,isRetry){
  }
 }
 (function zadFabSetup(){
+ const wrap=G("zad-fab-wrap");
  const fab=G("zad-fab");
+ const closeBtn=G("zad-fab-close");
  if(!fab)return;
+ if(closeBtn){
+  closeBtn.addEventListener("pointerdown",e=>{e.stopPropagation()});
+ }
  let dragging=false,moved=false,skipClick=false,pid=null,sx=0,sy=0,ox=0,oy=0,cur=null;
  fab.addEventListener("pointerdown",e=>{
   if(e.button&&e.button!==0)return;
@@ -2125,14 +2136,14 @@ async function zadSend(overrideText,isRetry){
   const dx=e.clientX-sx,dy=e.clientY-sy;
   if(!moved&&Math.hypot(dx,dy)>6){
    moved=true;
-   fab.classList.add("dragging");
+   (wrap||fab).classList.add("dragging");
   }
   if(moved)cur=zadFabApplyPos({x:ox+dx,y:oy+dy});
  });
  const end=e=>{
   if(!dragging||e.pointerId!==pid)return;
   dragging=false;
-  fab.classList.remove("dragging");
+  (wrap||fab).classList.remove("dragging");
   try{if(fab.hasPointerCapture&&fab.hasPointerCapture(pid))fab.releasePointerCapture(pid)}catch{}
   if(moved&&cur){
    zadFabPos={x:cur.x,y:cur.y};
