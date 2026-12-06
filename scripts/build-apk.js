@@ -74,13 +74,33 @@ function patchAndroidManifestXml(xml) {
 
 function patchAndroidBuildGradle(gradle, options = {}) {
   if (typeof gradle !== 'string' || !gradle.trim()) return gradle;
+  let next = gradle;
   const rawRun = options.versionCode != null ? options.versionCode : (process.env.HASSANA_APK_VERSION_CODE || process.env.GITHUB_RUN_NUMBER || '');
   const parsed = Number.parseInt(String(rawRun).trim(), 10);
-  if (!Number.isFinite(parsed) || parsed <= 0) return gradle;
-  const code = Math.max(1, 100 + parsed);
-  const verName = `1.0.${parsed}`;
-  let next = gradle.replace(/(\bversionCode\s+)\d+/, `$1${code}`);
-  next = next.replace(/(\bversionName\s+["'])[^"']*(["'])/, `$1${verName}$2`);
+  if (Number.isFinite(parsed) && parsed > 0) {
+    const code = Math.max(1, 100 + parsed);
+    const verName = `1.0.${parsed}`;
+    next = next.replace(/(\bversionCode\s+)\d+/, `$1${code}`);
+    next = next.replace(/(\bversionName\s+["'])[^"']*(["'])/, `$1${verName}$2`);
+  }
+
+  const releaseSigning =
+    options.releaseSigning !== undefined
+      ? Boolean(options.releaseSigning)
+      : process.env.HASSANA_RELEASE_SIGNING === 'true';
+  if (releaseSigning) {
+    if (!/\bsigningConfigs\s*\{/.test(next) && /\bbuildTypes\s*\{/.test(next)) {
+      const signingBlock = `    signingConfigs {\n        release {\n            storeFile file("hassana-release.keystore")\n            storePassword System.getenv("HASSANA_KEYSTORE_PASSWORD")\n            keyAlias System.getenv("HASSANA_KEY_ALIAS")\n            keyPassword System.getenv("HASSANA_KEY_PASSWORD")\n        }\n    }\n`;
+      next = next.replace(/(\s*buildTypes\s*\{)/, `\n${signingBlock}$1`);
+    }
+    if (!/signingConfig\s+signingConfigs\.release/.test(next)) {
+      next = next.replace(
+        /(buildTypes\s*\{[\s\S]*?\brelease\s*\{)/,
+        `$1\n            signingConfig signingConfigs.release`
+      );
+    }
+  }
+
   return next;
 }
 

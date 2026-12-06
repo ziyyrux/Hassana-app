@@ -47,7 +47,7 @@ jobs:
           set +o pipefail
           yes | sdkmanager --licenses > /dev/null
 
-      - name: Cache Android debug signing keystore
+      - name: Cache Android debug signing keystore (fallback when release secrets are not configured)
         uses: actions/cache@v4
         with:
           path: ~/.android/debug.keystore
@@ -62,23 +62,56 @@ jobs:
         run: |
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6
 
-      - name: Generate and configure Android project
+      - name: Generate Android project & sync Capacitor
         run: |
           if [ ! -d "android" ]; then
             npx cap add android
           fi
           npx cap sync android
+
+      - name: Prepare Android signing keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASS" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASS" ]; then
+            printf '%s' "$KEYSTORE_B64" | tr -d ' \t\r\n' | base64 -d > android/app/hassana-release.keystore
+            echo "HASSANA_RELEASE_SIGNING=true" >> "$GITHUB_ENV"
+          elif [ -n "$KEYSTORE_B64" ]; then
+            mkdir -p "$HOME/.android"
+            printf '%s' "$KEYSTORE_B64" | tr -d ' \t\r\n' | base64 -d > "$HOME/.android/debug.keystore"
+            echo "HASSANA_RELEASE_SIGNING=false" >> "$GITHUB_ENV"
+          else
+            echo "HASSANA_RELEASE_SIGNING=false" >> "$GITHUB_ENV"
+          fi
+
+      - name: Configure Android manifest, icons, widgets, and version
+        run: |
           node scripts/build-apk.js --configure-android
 
-      - name: Build Android APK (Debug)
+      - name: Build Android APK
         working-directory: android
+        env:
+          HASSANA_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          HASSANA_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          HASSANA_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          if [ "$HASSANA_RELEASE_SIGNING" = "true" ]; then
+            ./gradlew assembleRelease --no-daemon
+          else
+            ./gradlew assembleDebug --no-daemon
+          fi
 
       - name: Prepare APK artifact
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk Hassana-Android.apk
+          if [ "$HASSANA_RELEASE_SIGNING" = "true" ]; then
+            cp android/app/build/outputs/apk/release/app-release.apk Hassana-Android.apk
+          else
+            cp android/app/build/outputs/apk/debug/app-debug.apk Hassana-Android.apk
+          fi
 
       - name: Upload Hassana-Android.apk
         uses: actions/upload-artifact@v4
