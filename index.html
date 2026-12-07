@@ -20,7 +20,7 @@
 <title>حسنة – صدقة جارية</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500&family=Amiri+Quran&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500&family=Amiri:wght@400;700&family=Amiri+Quran&display=swap" rel="stylesheet">
 <style>
 /* ── tokens ── */
 :root{
@@ -201,7 +201,7 @@ button.feat:active{transform:scale(.99)}
 .tabbar .dots{justify-content:center;gap:6px;padding:0 0 7px}
 .dots i{width:5px;height:5px;border-radius:3px;background:var(--line);transition:width .3s ease,background .3s ease}
 .dots i.on{width:14px;background:var(--gold)}
-.toast{position:fixed;left:50%;bottom:calc(var(--tab) + 36px + env(safe-area-inset-bottom,0px));transform:translate(-50%,10px);padding:8px 18px;border-radius:20px;background:var(--green);color:var(--hero-ink);font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:30}
+.toast{position:fixed;left:50%;bottom:calc(var(--tab) + 36px + env(safe-area-inset-bottom,0px));transform:translate(-50%,10px);padding:8px 18px;border-radius:20px;background:var(--green);color:var(--hero-ink);font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:70}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 /* ── salawat popup (square, translucent) ── */
 .sw{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px));background:rgba(10,28,23,.38);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);transition:opacity .35s ease,visibility .35s}
@@ -735,7 +735,13 @@ body:has(.zad-bar) .toast{bottom:calc(var(--tab) + 84px + env(safe-area-inset-bo
 .cs-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .cs-acts .zintro-cta{grid-column:1 / -1;min-height:46px;font-size:15px}
 .cs-acts .ghost{min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:13px}
-.cs-acts .ghost .ic{width:16px;height:16px}
+.cs-acts .ghost .ic,.cs-acts .zintro-cta .ic{width:16px;height:16px}
+.cs-acts button[disabled]{opacity:.72;cursor:wait}
+.cs-status{margin:10px 0 0;min-height:18px;font-size:12.5px;font-weight:500;line-height:1.6;text-align:center;color:var(--accent)}
+.cs-fb{margin:10px 0 0;padding:12px;border-radius:var(--r-s);background:color-mix(in srgb,var(--ink) 4%,transparent);border:1px solid var(--line);text-align:center}
+.cs-fb[hidden]{display:none}
+.cs-fb p{margin:0 0 8px;font-size:12.5px;color:var(--mute);line-height:1.6}
+.cs-fb img{display:block;max-width:100%;max-height:240px;margin:0 auto;border-radius:10px;border:1px solid var(--line)}
 /* ── النماذج وقسم أدعيتي الخاصة ── */
 .u-sec{margin-top:28px;padding:18px 16px;border-radius:var(--r-m);background:var(--g-fill),var(--g-base);border:1px solid color-mix(in srgb,var(--gold) 40%,var(--g-bd));box-shadow:var(--g-sh-s)}
 .u-sec p{margin:0 0 14px;font-size:13.5px;line-height:1.7;color:var(--mute)}
@@ -2285,7 +2291,7 @@ function cardShareOpen(item){
  const swHtml=Object.values(api.CARD_THEMES).map(t=>`<button type="button" class="cs-sw${csState.theme===t.id?" on":""}" data-cs-th="${t.id}" onclick="csSetTheme('${t.id}')"><i style="background:linear-gradient(135deg,${t.bg1},${t.bg2});border-color:${t.border}"></i><span>${esc(t.name)}</span></button>`).join("");
  const fmHtml=Object.values(api.CARD_FORMATS).map(f=>`<button type="button" class="chip${csState.format===f.id?" on":""}" data-cs-fm="${f.id}" onclick="csSetFormat('${f.id}')">${esc(f.label)}</button>`).join("");
  const szHtml=[["sm","هادئ"],["md","متوسط"],["lg","كبير"]].map(([k,lb])=>`<button type="button" class="chip${csState.size===k?" on":""}" data-cs-sz="${k}" onclick="csSetSize('${k}')">${lb}</button>`).join("");
- document.body.insertAdjacentHTML("beforeend",`<div class="sw" id="cs-m" role="dialog" aria-modal="true" aria-labelledby="cs-t" onclick="if(event.target===this)csClose()"><div class="dpc cs-sheet"><div class="dph"><div><h2 id="cs-t">مشاركة كصورة</h2><p>بطاقة جاهزة بالهوية البصرية لتطبيق حسنة مع حرية التعديل</p></div><button type="button" class="back" id="cs-x" aria-label="إغلاق" onclick="csClose()">${ic("x")}</button></div><div class="dbody"><div class="cs-cv-wrap"><canvas id="cs-cv" data-testid="share-card-canvas"></canvas></div><div class="cs-grp"><span class="cs-lbl">لون البطاقة</span><div class="cs-swatches">${swHtml}</div></div><div class="cs-grp"><span class="cs-lbl">المقاس</span><div class="cs-row">${fmHtml}</div></div><div class="cs-grp"><span class="cs-lbl">حجم الخط</span><div class="cs-row">${szHtml}</div></div><div class="cs-tog"><button type="button" class="${csState.showSource?"on":""}" data-cs-tg="showSource" onclick="csToggle('showSource')">المصدر</button><button type="button" class="${csState.showDedication?"on":""}" data-cs-tg="showDedication" onclick="csToggle('showDedication')">سطر الصدقة الجارية</button><button type="button" class="${csState.showUrl?"on":""}" data-cs-tg="showUrl" onclick="csToggle('showUrl')">رابط التطبيق</button></div><details class="cs-edit"><summary>تعديل النص أو سطر الصدقة</summary><div class="u-form" style="margin-top:10px"><div><label for="cs-ed-txt">نص الذكر أو الآية</label><textarea class="u-ta" id="cs-ed-txt" rows="3" oninput="csEditSync()">${esc(csState.text)}</textarea></div><div><label for="cs-ed-src">المصدر</label><input class="u-inp" id="cs-ed-src" type="text" maxlength="140" value="${esc(csState.source)}" oninput="csEditSync()"></div><div><label for="cs-ed-ded">سطر الصدقة الجارية</label><input class="u-inp" id="cs-ed-ded" type="text" maxlength="120" placeholder="مثال: صدقة جارية عن روح والدي" value="${esc(csState.dedication)}" oninput="csEditSync()"></div></div></details><div class="cs-acts"><button type="button" class="zintro-cta" onclick="csShare()">${ic("share")}<span>مشاركة البطاقة</span></button><button type="button" class="ghost" onclick="csDownload()">${ic("dl")}<span>حفظ الصورة</span></button><button type="button" class="ghost" onclick="csCopy()">${ic("copy")}<span>نسخ النص والرابط</span></button></div></div></div></div>`);
+  document.body.insertAdjacentHTML("beforeend",`<div class="sw" id="cs-m" role="dialog" aria-modal="true" aria-labelledby="cs-t" onclick="if(event.target===this)csClose()"><div class="dpc cs-sheet"><div class="dph"><div><h2 id="cs-t">مشاركة كصورة</h2><p>بطاقة جاهزة بالهوية البصرية لتطبيق حسنة مع حرية التعديل</p></div><button type="button" class="back" id="cs-x" aria-label="إغلاق" onclick="csClose()">${ic("x")}</button></div><div class="dbody"><div class="cs-cv-wrap"><canvas id="cs-cv" data-testid="share-card-canvas"></canvas></div><div class="cs-grp"><span class="cs-lbl">لون البطاقة</span><div class="cs-swatches">${swHtml}</div></div><div class="cs-grp"><span class="cs-lbl">المقاس</span><div class="cs-row">${fmHtml}</div></div><div class="cs-grp"><span class="cs-lbl">حجم الخط</span><div class="cs-row">${szHtml}</div></div><div class="cs-tog"><button type="button" class="${csState.showSource?"on":""}" data-cs-tg="showSource" onclick="csToggle('showSource')">المصدر</button><button type="button" class="${csState.showDedication?"on":""}" data-cs-tg="showDedication" onclick="csToggle('showDedication')">سطر الصدقة الجارية</button><button type="button" class="${csState.showUrl?"on":""}" data-cs-tg="showUrl" onclick="csToggle('showUrl')">رابط التطبيق</button></div><details class="cs-edit"><summary>تعديل النص أو سطر الصدقة</summary><div class="u-form" style="margin-top:10px"><div><label for="cs-ed-txt">نص الذكر أو الآية</label><textarea class="u-ta" id="cs-ed-txt" rows="3" oninput="csEditSync()">${esc(csState.text)}</textarea></div><div><label for="cs-ed-src">المصدر</label><input class="u-inp" id="cs-ed-src" type="text" maxlength="140" value="${esc(csState.source)}" oninput="csEditSync()"></div><div><label for="cs-ed-ded">سطر الصدقة الجارية</label><input class="u-inp" id="cs-ed-ded" type="text" maxlength="120" placeholder="مثال: صدقة جارية عن روح والدي" value="${esc(csState.dedication)}" oninput="csEditSync()"></div></div></details><div class="cs-acts"><button type="button" class="zintro-cta" id="cs-sh-btn" onclick="csShare()">${ic("share")}<span>مشاركة البطاقة</span></button><button type="button" class="ghost" id="cs-dl-btn" onclick="csDownload()">${ic("dl")}<span>حفظ الصورة</span></button><button type="button" class="ghost" id="cs-cp-btn" onclick="csCopy()">${ic("copy")}<span>نسخ النص والرابط</span></button></div><p class="cs-status" id="cs-status" role="status" aria-live="polite"></p><div class="cs-fb" id="cs-fb" hidden></div></div></div></div>`);
  document.body.style.overflow="hidden";
  csDraw();
  G("cs-x").focus();
@@ -2354,32 +2360,51 @@ function csRoundRect(ctx,x,y,w,h,r){
 }
 const csImgCache={};
 let csRenderSeq=0;
+let csRenderPromise=null;
+let csExportCache={seq:-1,blob:null,dataUrl:""};
 function csLoadImg(src){
  if(csImgCache[src]&&csImgCache[src].complete&&csImgCache[src].naturalWidth)return Promise.resolve(csImgCache[src]);
  return new Promise(res=>{
   const im=new Image();
-  im.onload=()=>{csImgCache[src]=im;res(im);};
-  im.onerror=()=>res(null);
+  let settled=false;
+  const finish=v=>{if(!settled){settled=true;res(v);}};
+  const t=setTimeout(()=>finish(null),2500);
+  im.onload=()=>{clearTimeout(t);csImgCache[src]=im;finish(im);};
+  im.onerror=()=>{clearTimeout(t);finish(null);};
   im.src=src;
  });
 }
+function csEnsureFonts(){
+ if(!document.fonts)return Promise.resolve();
+ const jobs=[];
+ if(document.fonts.ready)jobs.push(document.fonts.ready.catch(()=>{}));
+ if(typeof document.fonts.load==="function"){
+  jobs.push(document.fonts.load('400 48px "Amiri Quran"').catch(()=>{}));
+  jobs.push(document.fonts.load('400 48px "Amiri"').catch(()=>{}));
+  jobs.push(document.fonts.load('500 34px "Alexandria"').catch(()=>{}));
+  jobs.push(document.fonts.load('400 32px "IBM Plex Sans Arabic"').catch(()=>{}));
+ }
+ return Promise.race([Promise.all(jobs),new Promise(r=>setTimeout(r,1800))]);
+}
 async function csRenderCanvas(cv){
- const api=window.ZadCustom;if(!api||!csState||!cv)return;
+ const api=window.ZadCustom;if(!api||!csState||!cv)return false;
  const seq=++csRenderSeq;
+ csExportCache={seq:-1,blob:null,dataUrl:""};
  const theme=api.CARD_THEMES[csState.theme]||api.CARD_THEMES.emerald;
  const fmt=api.CARD_FORMATS[csState.format]||api.CARD_FORMATS.story;
  const isIvory=theme.id==="ivory";
  const logoSrc="/icons/logo-transparent.png";
  const [,logoImg,zadImg]=await Promise.all([
-  document.fonts&&document.fonts.ready?document.fonts.ready.catch(()=>{}):Promise.resolve(),
+  csEnsureFonts(),
   csLoadImg(logoSrc),
   csLoadImg(ZAD_LOGO)
  ]);
- if(seq!==csRenderSeq||!csState)return;
+ if(seq!==csRenderSeq||!csState)return false;
  const W=fmt.width,H=fmt.height,isSq=fmt.id==="square";
  cv.width=W;cv.height=H;
- const ctx=cv.getContext("2d");if(!ctx)return;
+ const ctx=cv.getContext("2d");if(!ctx)return false;
  ctx.save();
+ if("fontKerning" in ctx)ctx.fontKerning="normal";
  const bg=ctx.createLinearGradient(0,0,0,H);
  bg.addColorStop(0,theme.bg1);bg.addColorStop(1,theme.bg2);
  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
@@ -2413,14 +2438,15 @@ async function csRenderCanvas(cv){
  const botY=H-m2-footH;
  const boxX=m2+32,boxW=W-(m2+32)*2,maxBoxH=Math.max(340,botY-topY);
 
- const txt=csState.text||"سبحان الله وبحمده، سبحان الله العظيم";
- const padX=56,maxTextW=boxW-padX*2;
+ const rawTxt=csState.text||"سبحان الله وبحمده، سبحان الله العظيم";
+ const txt=rawTxt.replace(/[ \t]+/g," ").trim();
+ const padX=64,maxTextW=boxW-padX*2;
  const dedStr=csState.showDedication&&csState.dedication?csState.dedication:"";
  const srcStr=csState.showSource&&csState.source?csState.source:"";
  let sLines=[],dLines=[];
- ctx.font='400 32px "IBM Plex Sans Arabic",sans-serif';
+ ctx.font='400 30px "IBM Plex Sans Arabic","Amiri",sans-serif';
  if(srcStr)sLines=api.wrapArabicLines(s=>ctx.measureText(s).width,srcStr,maxTextW).slice(0,2);
- ctx.font='500 34px "Alexandria","IBM Plex Sans Arabic",sans-serif';
+ ctx.font='500 32px "Alexandria","IBM Plex Sans Arabic",sans-serif';
  if(dedStr)dLines=api.wrapArabicLines(s=>ctx.measureText(s).width,dedStr,maxTextW).slice(0,2);
 
  let logoW=0,logoH=0,innerLogoW=0,innerLogoH=0;
@@ -2439,18 +2465,20 @@ async function csRenderCanvas(cv){
  const logoGap=logoImg?18:0;
  const lineGap=38;
  const headBlockH=(logoImg?logoH+logoGap:0)+lineGap;
- const extraH=(sLines.length?22+sLines.length*42:0)+(dLines.length?38+dLines.length*44:0);
- const innerPadY=isSq?72:128;
- const availH=Math.max(150,maxBoxH-innerPadY-headBlockH-extraH);
+ const extraH=(sLines.length?24+sLines.length*44:0)+(dLines.length?38+dLines.length*46:0);
+ const innerPadY=isSq?76:128;
+ const availH=Math.max(160,maxBoxH-innerPadY-headBlockH-extraH);
 
- const fontFam=csState.kindLabel==="آية كريمة"?'"Amiri Quran","Amiri","IBM Plex Sans Arabic",serif':'"IBM Plex Sans Arabic","Amiri",sans-serif';
- let fs=csState.size==="lg"?(isSq?54:66):csState.size==="sm"?(isSq?38:46):(isSq?46:56);
- let lines=[],lh=fs*1.7;
- for(;fs>=24;fs-=3){
-  ctx.font=`500 ${fs}px ${fontFam}`;
+ const fontSpec=typeof api.getCardBodyFont==="function"
+  ?api.getCardBodyFont(csState.size,isSq)
+  :{fontFamily:'"Amiri Quran","Amiri","Noto Naskh Arabic",serif',fontWeight:"400",startSize:isSq?42:50,minSize:22,step:2,lineHeightRatio:2.18};
+ let fs=fontSpec.startSize;
+ let lines=[],lh=fs*fontSpec.lineHeightRatio;
+ for(;fs>=fontSpec.minSize;fs-=fontSpec.step){
+  ctx.font=`${fontSpec.fontWeight} ${fs}px ${fontSpec.fontFamily}`;
   lines=api.wrapArabicLines(s=>ctx.measureText(s).width,txt,maxTextW);
-  lh=fs*1.72;
-  if(lines.length*lh<=availH&&lines.length<=14)break;
+  lh=fs*fontSpec.lineHeightRatio;
+  if(lines.length*lh<=availH&&lines.length<=(isSq?10:14))break;
  }
 
  const textBlockH=lines.length*lh;
@@ -2481,19 +2509,19 @@ async function csRenderCanvas(cv){
  ctx.beginPath();ctx.moveTo(W/2-84,curY);ctx.lineTo(W/2+84,curY);ctx.stroke();ctx.globalAlpha=1;
 
  const textTop=curY+lineGap;
- curY=textTop+lh*0.48;
+ curY=textTop+lh*0.5;
  ctx.fillStyle=theme.ink;
- ctx.font=`500 ${fs}px ${fontFam}`;
+ ctx.font=`${fontSpec.fontWeight} ${fs}px ${fontSpec.fontFamily}`;
  for(const ln of lines){
   ctx.fillText(ln,W/2,curY);
   curY+=lh;
  }
  curY=textTop+textBlockH;
  if(sLines.length){
-  curY+=22;
+  curY+=24;
   ctx.fillStyle=theme.sub;
-  ctx.font='400 32px "IBM Plex Sans Arabic",sans-serif';
-  for(const sl of sLines){ctx.fillText(sl,W/2,curY+21);curY+=42;}
+  ctx.font='400 30px "IBM Plex Sans Arabic","Amiri",sans-serif';
+  for(const sl of sLines){ctx.fillText(sl,W/2,curY+22);curY+=44;}
  }
  if(dLines.length){
   curY+=24;
@@ -2501,8 +2529,8 @@ async function csRenderCanvas(cv){
   ctx.beginPath();ctx.moveTo(W/2-120,curY);ctx.lineTo(W/2+120,curY);ctx.stroke();ctx.globalAlpha=1;
   curY+=14;
   ctx.fillStyle=theme.accent;
-  ctx.font='500 34px "Alexandria","IBM Plex Sans Arabic",sans-serif';
-  for(const dl of dLines){ctx.fillText(dl,W/2,curY+22);curY+=44;}
+  ctx.font='500 32px "Alexandria","IBM Plex Sans Arabic",sans-serif';
+  for(const dl of dLines){ctx.fillText(dl,W/2,curY+23);curY+=46;}
  }
 
  const fy=H-m2-72;
@@ -2516,52 +2544,248 @@ async function csRenderCanvas(cv){
   ctx.fillText(csState.appUrl,W/2,fy+30);
  }
  ctx.restore();
+ csWarmExportCache(cv,seq);
+ return true;
+}
+function csBlob(cv){
+ return new Promise(res=>{
+  if(!cv)return res(null);
+  try{
+   if(cv.toBlob){
+    cv.toBlob(b=>res(b||null),"image/png");
+    return;
+   }
+  }catch{}
+  try{
+   const du=cv.toDataURL("image/png");
+   res(csDataUrlToBlob(du));
+  }catch{res(null);}
+ });
+}
+function csDataUrlToBlob(dataUrl){
+ try{
+  const parts=String(dataUrl||"").split(",");
+  if(parts.length<2)return null;
+  const bin=atob(parts[1]);
+  const arr=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+  return new Blob([arr],{type:"image/png"});
+ }catch{return null;}
+}
+function csBlobToDataUrl(blob,cv){
+ return new Promise(res=>{
+  if(blob){
+   try{
+    const r=new FileReader();
+    r.onload=()=>res(typeof r.result==="string"?r.result:"");
+    r.onerror=()=>{try{res(cv?cv.toDataURL("image/png"):"")}catch{res("")}};
+    r.readAsDataURL(blob);
+    return;
+   }catch{}
+  }
+  try{res(cv?cv.toDataURL("image/png"):"")}catch{res("")}
+ });
+}
+async function csWarmExportCache(cv,seq){
+ const blob=await csBlob(cv);
+ if(!blob||seq!==csRenderSeq)return;
+ const dataUrl=await csBlobToDataUrl(blob,cv);
+ if(seq===csRenderSeq)csExportCache={seq,blob,dataUrl};
 }
 function csDraw(){
  const cv=G("cs-cv");if(!cv||!csState)return;
- csRenderCanvas(cv);
+ const p=csRenderCanvas(cv);
+ csRenderPromise=p;
+ p.finally(()=>{if(csRenderPromise===p)csRenderPromise=null;});
 }
-function csBlob(cv){
- return new Promise(res=>cv.toBlob?cv.toBlob(b=>res(b),"image/png"):res(null));
+function csSetStatus(msg){
+ const st=G("cs-status");
+ if(st)st.textContent=msg||"";
+}
+function csSetBtnBusy(id,busy,busyLabel,idleLabel){
+ const btn=G(id);if(!btn)return;
+ btn.disabled=!!busy;
+ btn.setAttribute("aria-busy",busy?"true":"false");
+ const sp=btn.querySelector("span");
+ if(sp)sp.textContent=busy?busyLabel:idleLabel;
+}
+function csShowFallbackPreview(dataUrl,msg){
+ const fb=G("cs-fb");if(!fb||!dataUrl)return;
+ fb.innerHTML=`<p>${esc(msg||"اضغط مطولًا على البطاقة لحفظها في جهازك")}</p><img src="${dataUrl}" alt="معاينة بطاقة حسنة">`;
+ fb.hidden=false;
+ if(fb.scrollIntoView)fb.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function csHideFallbackPreview(){
+ const fb=G("cs-fb");if(!fb)return;
+ fb.hidden=true;fb.innerHTML="";
+}
+async function csGetReadyExport(cv){
+ if(csRenderPromise){try{await csRenderPromise;}catch{}}
+ if(!cv.width||!cv.height||csExportCache.seq!==csRenderSeq){
+  const p=csRenderCanvas(cv);
+  csRenderPromise=p;
+  try{await p;}finally{if(csRenderPromise===p)csRenderPromise=null;}
+ }
+ if(csExportCache.seq===csRenderSeq&&csExportCache.blob){
+  return csExportCache;
+ }
+ let blob=await csBlob(cv);
+ let dataUrl="";
+ if(!blob){
+  try{dataUrl=cv.toDataURL("image/png");blob=csDataUrlToBlob(dataUrl);}catch{}
+ }
+ if(!dataUrl&&blob){
+  dataUrl=await csBlobToDataUrl(blob,cv);
+ }
+ if(blob)csExportCache={seq:csRenderSeq,blob,dataUrl};
+ return {blob,dataUrl};
+}
+function csTriggerWebDownload(blob,dataUrl,filename){
+ const href=blob?URL.createObjectURL(blob):dataUrl;
+ if(!href)return false;
+ try{
+  const a=document.createElement("a");
+  a.href=href;
+  a.download=filename;
+  a.rel="noopener";
+  a.style.display="none";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  if(blob&&href.startsWith("blob:")){
+   setTimeout(()=>{try{URL.revokeObjectURL(href)}catch{}},15000);
+  }
+  return true;
+ }catch{
+  return false;
+ }
 }
 async function csShare(){
  const cv=G("cs-cv"),api=window.ZadCustom;if(!cv||!csState||!api)return;
- await csRenderCanvas(cv);
+ const filename=typeof api.buildCardFilename==="function"?api.buildCardFilename():"hassana-card.png";
  const caption=api.buildShareCaption({text:csState.text,source:csState.showSource?csState.source:"",dedicationLine:csState.showDedication?csState.dedication:"",appUrl:csState.appUrl,includeUrl:csState.showUrl});
- const blob=await csBlob(cv);
- if(blob&&navigator.share){
+ const plug=typeof widgetPlugin==="function"?widgetPlugin():null;
+
+ // Immediate Web Share using pre-baked blob preserves user-gesture activation on mobile Chrome/Safari
+ if(!zadIsNativeApp()&&!csRenderPromise&&csExportCache.seq===csRenderSeq&&csExportCache.blob&&navigator.share){
   try{
-   const file=new File([blob],"hassana-card.png",{type:"image/png"});
+   const file=new File([csExportCache.blob],filename,{type:"image/png"});
    if(!navigator.canShare||navigator.canShare({files:[file]})){
     await navigator.share({files:[file],title:"حسنة – صدقة جارية",text:caption});
+    csSetStatus("تم فتح قائمة المشاركة");
     return;
    }
   }catch(err){if(err&&err.name==="AbortError")return;}
  }
- if(navigator.share){
-  try{await navigator.share({title:"حسنة – صدقة جارية",text:caption,url:csState.showUrl?csState.appUrl:undefined});return;}
-  catch(err){if(err&&err.name==="AbortError")return;}
+
+ csHideFallbackPreview();
+ csSetBtnBusy("cs-sh-btn",true,"جاري تجهيز المشاركة…","مشاركة البطاقة");
+ csSetStatus("جاري تجهيز البطاقة للمشاركة…");
+ try{
+  const {blob,dataUrl}=await csGetReadyExport(cv);
+  if(!blob&&!dataUrl){
+   csSetStatus("تعذّر تجهيز صورة البطاقة");
+   toast("تعذّر تجهيز صورة البطاقة");
+   return;
+  }
+
+  if(plug&&typeof plug.shareCardImage==="function"){
+   try{
+    await plug.shareCardImage({dataUrl,filename,text:caption});
+    csSetStatus("اختر التطبيق (واتساب أو إنستغرام ستوري) للمشاركة");
+    return;
+   }catch{}
+  }
+
+  if(blob&&navigator.share){
+   try{
+    const file=new File([blob],filename,{type:"image/png"});
+    if(!navigator.canShare||navigator.canShare({files:[file]})){
+     await navigator.share({files:[file],title:"حسنة – صدقة جارية",text:caption});
+     csSetStatus("تم فتح قائمة المشاركة");
+     return;
+    }
+   }catch(err){if(err&&err.name==="AbortError"){csSetStatus("");return;}}
+  }
+
+  const savedOk=!zadIsNativeApp()&&csTriggerWebDownload(blob,dataUrl,filename);
+  csCopy(true);
+  if(savedOk){
+   csSetStatus("تم تنزيل الصورة ونسخ النص — يمكنك إرفاقها الآن في الستوري أو واتساب");
+   toast("تم تنزيل البطاقة ونسخ النص لمشاركتها");
+  }else{
+   csShowFallbackPreview(dataUrl,"المشاركة المباشرة غير مدعومة في هذا المتصفح — اضغط مطولًا على البطاقة لحفظها ومشاركتها");
+   csSetStatus("تم نسخ النص ويمكنك حفظ البطاقة من المعاينة بالأسفل");
+   toast("اضغط مطولًا على الصورة لحفظها ومشاركتها");
+  }
+ }finally{
+  csSetBtnBusy("cs-sh-btn",false,"جاري تجهيز المشاركة…","مشاركة البطاقة");
  }
- await csDownload(true);
- csCopy(true);
- toast("تم تنزيل البطاقة ونسخ النص لمشاركتها");
 }
 async function csDownload(quiet){
- const cv=G("cs-cv");if(!cv||!csState)return;
- await csRenderCanvas(cv);
- const blob=await csBlob(cv);
- if(!blob){if(!quiet)toast("تعذّر تجهيز الصورة");return;}
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
- a.href=url;a.download="hassana-card.png";
- document.body.appendChild(a);a.click();a.remove();
- setTimeout(()=>URL.revokeObjectURL(url),4000);
- if(!quiet)toast("تم حفظ صورة البطاقة");
+ const cv=G("cs-cv"),api=window.ZadCustom;if(!cv||!csState)return;
+ const filename=api&&typeof api.buildCardFilename==="function"?api.buildCardFilename():"hassana-card.png";
+ const plug=typeof widgetPlugin==="function"?widgetPlugin():null;
+ csHideFallbackPreview();
+ if(!quiet){
+  csSetBtnBusy("cs-dl-btn",true,"جاري التنزيل…","حفظ الصورة");
+  csSetStatus("جاري تجهيز وتنزيل الصورة…");
+ }
+ try{
+  const {blob,dataUrl}=await csGetReadyExport(cv);
+  if(!blob&&!dataUrl){
+   if(!quiet){
+    csSetStatus("تعذّر تجهيز صورة البطاقة");
+    toast("تعذّر تجهيز الصورة");
+   }
+   return false;
+  }
+
+  if(plug&&typeof plug.saveCardImage==="function"){
+   try{
+    await plug.saveCardImage({dataUrl,filename});
+    if(!quiet){
+     csSetStatus("تم حفظ البطاقة في معرض الصور (Pictures/Hassana)");
+     toast("تم حفظ البطاقة في المعرض");
+    }
+    return true;
+   }catch{}
+  }
+
+  const iosStandalone=/iPad|iPhone|iPod/.test(navigator.userAgent||"")&&(navigator.standalone===true||(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches));
+  if(!iosStandalone&&!zadIsNativeApp()&&csTriggerWebDownload(blob,dataUrl,filename)){
+   if(!quiet){
+    csSetStatus("تم تنزيل صورة البطاقة بنجاح");
+    toast("تم حفظ صورة البطاقة");
+   }
+   return true;
+  }
+
+  if(blob&&navigator.share){
+   try{
+    const file=new File([blob],filename,{type:"image/png"});
+    if(!navigator.canShare||navigator.canShare({files:[file]})){
+     await navigator.share({files:[file],title:"حسنة – صدقة جارية"});
+     if(!quiet)csSetStatus("اختر «حفظ الصورة» من قائمة المشاركة");
+     return true;
+    }
+   }catch(err){if(err&&err.name==="AbortError"){csSetStatus("");return false;}}
+  }
+
+  csShowFallbackPreview(dataUrl,"اضغط مطولًا على البطاقة واختر «حفظ الصورة»");
+  if(!quiet){
+   csSetStatus("اضغط مطولًا على الصورة بالأسفل لحفظها");
+   toast("اضغط مطولًا على الصورة لحفظها");
+  }
+  return false;
+ }finally{
+  if(!quiet)csSetBtnBusy("cs-dl-btn",false,"جاري التنزيل…","حفظ الصورة");
+ }
 }
 function csCopy(quiet){
  const api=window.ZadCustom;if(!api||!csState)return;
  const caption=api.buildShareCaption({text:csState.text,source:csState.showSource?csState.source:"",dedicationLine:csState.showDedication?csState.dedication:"",appUrl:csState.appUrl,includeUrl:csState.showUrl});
- const done=()=>{if(!quiet)toast("تم نسخ النص والرابط");};
+ const done=()=>{if(!quiet){csSetStatus("تم نسخ النص والرابط");toast("تم نسخ النص والرابط");}};
  if(navigator.clipboard&&navigator.clipboard.writeText){
   navigator.clipboard.writeText(caption).then(done,()=>{if(!quiet)toast("تعذّر النسخ")});
  }else{

@@ -1,11 +1,11 @@
 // Service Worker – حسنة (offline support)
 // غيّر رقم الإصدار عند كل تحديث للتطبيق حتى يصل التحديث للمستخدمين
-const VERSION = 'hasana-v29';
+const VERSION = 'hasana-v30';
 const PAGES = VERSION + '-pages';
 const ASSETS = VERSION + '-assets';
 
 // رابط الخطوط كما هو في index.html تمامًا (إن غيّرت الخطوط هناك غيّره هنا أيضًا)
-const FONTS_CSS = 'https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500&family=Amiri+Quran&display=swap';
+const FONTS_CSS = 'https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500&family=Amiri:wght@400;700&family=Amiri+Quran&display=swap';
 
 // تحميل الخطوط مسبقًا عند التثبيت حتى تعمل بدون إنترنت من أول زيارة
 // (محاولة اختيارية: إن فشلت لا يفشل التثبيت، وتُخزَّن الخطوط لاحقًا تلقائيًا)
