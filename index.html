@@ -682,6 +682,8 @@ body:has(.zad-bar) .toast{bottom:calc(var(--tab) + 84px + env(safe-area-inset-bo
 .ntf-sw[aria-checked="true"]::after{transform:translateX(-20px);background:#123C32}
 .ntf-prayers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:12px 14px}
 .ntf-prayers .chip{height:38px;padding:0 4px;font-size:13px;justify-content:center}
+.ntf-wth{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px 14px}
+.ntf-wth .chip{display:inline-flex;align-items:center;justify-content:center;height:38px;padding:0 10px;font-size:13px}
 .ntf-pf{margin:0;padding:12px 16px;border-bottom:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
 .ntf-note{margin:0 0 18px;padding:12px 14px;border-radius:var(--r-s);border:1px solid color-mix(in srgb,var(--gold) 35%,var(--line));background:color-mix(in srgb,var(--gold) 8%,var(--surface));font-size:13px;line-height:1.7;color:var(--ink)}
 .ntf-note .ghost{margin-top:10px;min-height:36px;padding:0 14px;font-size:13px}
@@ -1475,8 +1477,10 @@ function setTheme(t){
  const d=document.documentElement;
  const run=()=>{d.setAttribute("data-theme",t);
   const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t=="dark"?"#0F1915":"#F7F6F0";
-  const b=G("thb");if(b){b.innerHTML=ic(t=="dark"?"sun":"moon");b.firstElementChild.classList.add("spin")}};
+  const b=G("thb");if(b){b.innerHTML=ic(t=="dark"?"sun":"moon");b.firstElementChild.classList.add("spin")}
+  const wh=G("ntf-wt-hint");if(wh&&typeof widgetThemeHint==="function")wh.textContent=widgetThemeHint()};
  ls.set("theme",t);vib(10);
+ if(typeof widgetSyncState==="function")widgetSyncState();
  if(document.startViewTransition&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.startViewTransition(run);else run()}
 function toggleTheme(){setTheme(document.documentElement.dataset.theme=="light"?"dark":"light")}
 
@@ -3296,6 +3300,15 @@ ${permHint}${locHint}
   const cfg=notifSettings[k];
   return `<div class="ntf-row"><div class="ntf-row-info"><b>${title}</b><small>${sub}</small></div><div class="ntf-ctrls"><input type="time" class="ntf-time" aria-label="وقت ${title}" value="${esc(cfg.time)}" onchange="notifSetDailyTime('${k}',this.value)">${notifSwitch(cfg.enabled,`notifToggleDaily('${k}')`,`تفعيل ${title}`)}</div></div>`;
  }).join("")}
+</div>
+<p class="label">مظهر الويدجتس (الشاشة الرئيسية)</p>
+<div class="ntf-card">
+ <div class="ntf-row">
+  <div class="ntf-row-info"><b>لون بطاقات الويدجت</b><small id="ntf-wt-hint">${esc(widgetThemeHint())}</small></div>
+ </div>
+ <div class="ntf-wth" role="radiogroup" aria-label="لون بطاقات الويدجت">
+  ${WIDGET_THEME_OPTS.map(([val,lbl])=>`<button type="button" class="chip${loadWidgetTheme()===val?" on":""}" role="radio" aria-checked="${loadWidgetTheme()===val?"true":"false"}" onclick="widgetSetTheme('${val}')">${lbl}</button>`).join("")}
+ </div>
 </div>`;
 }
 (function notifInit(){
@@ -3346,6 +3359,30 @@ function widgetPlugin(){
  }
  return null;
 }
+const WIDGET_THEME_OPTS=[["app","مطابق للتطبيق"],["system","حسب النظام"],["dark","داكن"],["light","فاتح"]];
+function widgetAppTheme(){
+ const saved=ls.get("theme","");
+ if(saved==="light"||saved==="dark")return saved;
+ return document.documentElement.dataset.theme==="light"?"light":"dark";
+}
+function loadWidgetTheme(){
+ const raw=ls.get("widgetTheme","app");
+ return window.ZadWidgets?window.ZadWidgets.normalizeWidgetTheme(raw):(["app","system","light","dark"].includes(raw)?raw:"app");
+}
+function widgetThemeHint(){
+ const m=loadWidgetTheme();
+ if(m==="app")return `يتبع وضع التطبيق الحالي (${widgetAppTheme()==="light"?"فاتح":"داكن"}) تلقائيًا`;
+ if(m==="system")return "يتبع الوضع الليلي والنهاري في جهازك تلقائيًا";
+ if(m==="light")return "ثابت على الوضع الفاتح في جميع الأوقات";
+ return "ثابت على الوضع الداكن في جميع الأوقات";
+}
+function widgetSetTheme(mode){
+ const clean=window.ZadWidgets?window.ZadWidgets.normalizeWidgetTheme(mode):(["app","system","light","dark"].includes(mode)?mode:"app");
+ ls.set("widgetTheme",clean);
+ vib(8);
+ widgetSyncState();
+ if(V.s==="notif")draw();
+}
 function widgetSyncState(){
  const plug=widgetPlugin();
  if(!plug||typeof plug.syncState!=="function"||!window.ZadWidgets)return;
@@ -3354,6 +3391,8 @@ function widgetSyncState(){
    loc:ls.get("loc",null),
    pmKey:pmKey(),
    dayKey:today(),
+   appTheme:widgetAppTheme(),
+   widgetTheme:loadWidgetTheme(),
    progress:{
     morning:pct("morning"),
     evening:pct("evening"),
