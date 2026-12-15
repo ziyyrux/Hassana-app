@@ -1,11 +1,18 @@
 // Service Worker – حسنة (offline support)
 // غيّر رقم الإصدار عند كل تحديث للتطبيق حتى يصل التحديث للمستخدمين
-const VERSION = 'hasana-v30';
+const VERSION = 'hasana-v33';
 const PAGES = VERSION + '-pages';
 const ASSETS = VERSION + '-assets';
 
 // رابط الخطوط كما هو في index.html تمامًا (إن غيّرت الخطوط هناك غيّره هنا أيضًا)
 const FONTS_CSS = 'https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500&family=Amiri:wght@400;700&family=Amiri+Quran&display=swap';
+
+function isHtmlAssetMismatch(url, res) {
+  if (!res || res.type === 'opaque') return false;
+  const ct = (res.headers.get('content-type') || '').toLowerCase();
+  if (!ct.includes('text/html')) return false;
+  return url.pathname !== '/' && url.pathname !== '/index.html';
+}
 
 // تحميل الخطوط مسبقًا عند التثبيت حتى تعمل بدون إنترنت من أول زيارة
 // (محاولة اختيارية: إن فشلت لا يفشل التثبيت، وتُخزَّن الخطوط لاحقًا تلقائيًا)
@@ -35,9 +42,12 @@ async function precacheStaticShell() {
     '/lib/zad-notifications.js',
     '/lib/zad-widgets.js',
     '/lib/zad-custom.js',
+    '/lib/zad-backup.js',
+    '/lib/zad-layout.js',
+    '/data/quran-v1.txt',
   ];
   await Promise.all(urls.map((u) =>
-    fetch(u).then((r) => (r.ok ? cache.put(u, r) : null)).catch(() => {})
+    fetch(u).then((r) => (r.ok && !isHtmlAssetMismatch(new URL(u, location.origin), r) ? cache.put(u, r) : null)).catch(() => {})
   ));
 }
 
@@ -93,14 +103,18 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(
       caches.open(ASSETS).then((cache) =>
         cache.match(req).then((cached) => {
+          const validCached = cached && !isHtmlAssetMismatch(url, cached) ? cached : null;
+          if (cached && !validCached) cache.delete(req).catch(() => {});
           const net = fetch(req)
             .then((res) => {
-              if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone());
+              if (res && (res.ok || res.type === 'opaque') && !isHtmlAssetMismatch(url, res)) {
+                cache.put(req, res.clone());
+              }
               return res;
             })
-            .catch(() => cached);
+            .catch(() => validCached);
           e.waitUntil(net.catch(() => {})); // يكمل التحديث في الخلفية حتى بعد الرد
-          return cached || net;
+          return validCached || net;
         })
       )
     );

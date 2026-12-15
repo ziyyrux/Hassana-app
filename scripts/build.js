@@ -29,6 +29,8 @@ function buildStaticDist(rootDir = path.resolve(__dirname, '..')) {
   fs.copyFileSync(path.join(rootDir, 'lib', 'zad-notifications.js'), path.join(distLibDir, 'zad-notifications.js'));
   fs.copyFileSync(path.join(rootDir, 'lib', 'zad-widgets.js'), path.join(distLibDir, 'zad-widgets.js'));
   fs.copyFileSync(path.join(rootDir, 'lib', 'zad-custom.js'), path.join(distLibDir, 'zad-custom.js'));
+  fs.copyFileSync(path.join(rootDir, 'lib', 'zad-backup.js'), path.join(distLibDir, 'zad-backup.js'));
+  fs.copyFileSync(path.join(rootDir, 'lib', 'zad-layout.js'), path.join(distLibDir, 'zad-layout.js'));
 
   return distDir;
 }

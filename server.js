@@ -5,6 +5,13 @@ const { handleZadConfig, handleZadChat, handleApkDownload } = require('./lib/zad
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 
+app.disable('x-powered-by');
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'geolocation=(self), camera=(), microphone=()');
+  next();
+});
 app.use(express.json({ limit: '1mb' }));
 
 app.all('/api/zad/config', handleZadConfig);
@@ -42,6 +49,14 @@ app.get('/lib/zad-custom.js', (req, res) => {
   res.sendFile(path.join(__dirname, 'lib', 'zad-custom.js'));
 });
 
+app.get('/lib/zad-backup.js', (req, res) => {
+  res.sendFile(path.join(__dirname, 'lib', 'zad-backup.js'));
+});
+
+app.get('/lib/zad-layout.js', (req, res) => {
+  res.sendFile(path.join(__dirname, 'lib', 'zad-layout.js'));
+});
+
 app.get(['/', '/index.html'], (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
@@ -51,7 +66,17 @@ app.use('/api', (req, res) => {
 });
 
 app.use((req, res) => {
-  res.sendFile(path.join(__dirname, 'index.html'));
+  const ext = path.extname(req.path || '').toLowerCase();
+  if (
+    (ext && ext !== '.html') ||
+    req.path.startsWith('/lib/') ||
+    req.path.startsWith('/data/') ||
+    req.path.startsWith('/assets/') ||
+    req.path.startsWith('/icons/')
+  ) {
+    return res.status(404).type('text/plain').send('Not found');
+  }
+  return res.sendFile(path.join(__dirname, 'index.html'));
 });
 
 if (require.main === module) {
