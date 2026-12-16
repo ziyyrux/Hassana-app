@@ -59,19 +59,23 @@ h1,h2,h3{font-family:var(--f-head);font-weight:500;margin:0;line-height:1.4}
 .by-links a:hover,.by-links a:focus-visible{opacity:1}
 .by-links .ic{width:13px;height:13px;stroke-width:1.5;fill:none}
 /* ── home ── */
-.hero{position:relative;display:block;width:100%;background:var(--green);color:var(--hero-ink);border-radius:var(--r-l);padding:22px 20px 20px;text-align:center;margin-bottom:24px;cursor:pointer;transition:transform .14s ease,padding .22s ease,margin-bottom .22s ease}
+.hero{position:relative;display:block;width:100%;overflow:hidden;background:var(--green);color:var(--hero-ink);border-radius:var(--r-l);padding:22px 20px 20px;text-align:center;margin-bottom:24px;cursor:pointer;transition:transform .14s ease,padding .28s cubic-bezier(.22,1,.36,1),margin-bottom .28s cubic-bezier(.22,1,.36,1)}
 .hero:active{transform:scale(.99)}
-.hero img{width:78%;max-width:320px;height:auto;display:block;margin:4px auto 14px}
+.hero img{width:78%;max-width:320px;height:auto;display:block;margin:4px auto 14px;transition:transform .28s cubic-bezier(.22,1,.36,1),opacity .22s ease}
+.hero .hero-txt{transition:opacity .22s ease,transform .28s cubic-bezier(.22,1,.36,1)}
 .hero p{margin:0;font-size:14px;color:var(--hero-mute)}
 .hero .hijri{font-size:13px;color:var(--gold);opacity:1;margin-top:4px}
-.hero-sz{position:absolute;top:10px;inset-inline-end:10px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.10);color:var(--gold);opacity:.82;pointer-events:none;transition:background .15s,opacity .15s}
+.hero-sz{position:absolute;top:10px;inset-inline-end:10px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.10);color:var(--gold);opacity:.82;pointer-events:none;transition:background .15s,opacity .15s,transform .22s ease}
 .hero-sz .ic{width:15px;height:15px}
+@keyframes hero-sz-pop{0%{transform:scale(.82) rotate(-16deg);opacity:.55}100%{transform:none;opacity:1}}
+.hero-sz.pop .ic{animation:hero-sz-pop .28s cubic-bezier(.22,1,.36,1)}
 .hero.compact{padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:start}
 .hero.compact img{width:auto;height:52px;max-width:136px;object-fit:contain;margin:0;flex:none}
 .hero.compact .hero-txt{min-width:0;flex:1}
 .hero.compact p{font-size:13px;line-height:1.45}
 .hero.compact .hijri{font-size:12px;margin-top:2px}
 .hero.compact .hero-sz{position:static;flex:none;margin-inline-start:2px}
+@media (prefers-reduced-motion:reduce){.hero,.hero img,.hero .hero-txt,.hero-sz{transition:none}.hero-sz.pop .ic{animation:none}}
 .ins-row{display:flex;align-items:stretch;gap:8px;margin-bottom:20px}
 .ins-row .inst{flex:1;margin-bottom:0;min-height:44px}
 .ins-x{flex:none;width:44px;min-height:44px;display:grid;place-items:center;border-radius:var(--r-s);border:1px solid var(--g-bd);background:var(--g-fill),var(--g-base);box-shadow:var(--g-sh-s);color:var(--mute);font-size:20px;line-height:1;transition:transform .15s,background .2s}
@@ -726,6 +730,13 @@ body:has(.zad-bar) .toast{bottom:calc(var(--tab) + 124px + env(safe-area-inset-b
 .ntf-prayers .chip{height:38px;padding:0 4px;font-size:13px;justify-content:center}
 .ntf-wth{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px 14px}
 .ntf-wth .chip{display:inline-flex;align-items:center;justify-content:center;height:38px;padding:0 10px;font-size:13px}
+.ntf-wsep{border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent);border-bottom:0;padding-bottom:8px}
+.ntf-wpins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 14px 14px}
+.ntf-wpin{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:9px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--gold) 36%,var(--line));background:color-mix(in srgb,var(--gold) 10%,var(--surface));color:var(--ink);font:500 13px/1.3 var(--f-head);text-align:start;transition:transform .12s,border-color .18s,background .18s}
+.ntf-wpin:active{transform:scale(.97);background:color-mix(in srgb,var(--gold) 18%,var(--surface));border-color:var(--gold)}
+.ntf-wpin .ic{width:16px;height:16px;color:var(--gold-ink);flex:none}
+.ntf-wp-note{margin:0 14px 14px;padding:9px 12px;border-radius:10px;border:1px solid color-mix(in srgb,var(--gold) 35%,var(--line));background:color-mix(in srgb,var(--gold) 9%,var(--surface));font-size:12.5px;line-height:1.6;color:var(--mute)}
+.ntf-wp-note[hidden]{display:none}
 .ntf-pf{margin:0;padding:12px 16px;border-bottom:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
 .ntf-note{margin:0 0 18px;padding:12px 14px;border-radius:var(--r-s);border:1px solid color-mix(in srgb,var(--gold) 35%,var(--line));background:color-mix(in srgb,var(--gold) 8%,var(--surface));font-size:13px;line-height:1.7;color:var(--ink)}
 .ntf-note .ghost{margin-top:10px;min-height:36px;padding:0 14px;font-size:13px}
@@ -1165,11 +1176,41 @@ function heroToggleSize(){
  const card=G("hero-card");
  if(!card){draw({noFade:true});return;}
  const compact=!!next;
- card.classList.toggle("compact",compact);
- card.setAttribute("aria-pressed",compact?"true":"false");
- card.setAttribute("aria-label",compact?"تكبير بطاقة حسنة":"تصغير بطاقة حسنة");
- const sz=card.querySelector(".hero-sz");
- if(sz)sz.innerHTML=ic(compact?"expand":"collapse");
+ const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const applyState=()=>{
+  card.classList.toggle("compact",compact);
+  card.setAttribute("aria-pressed",compact?"true":"false");
+  card.setAttribute("aria-label",compact?"تكبير بطاقة حسنة":"تصغير بطاقة حسنة");
+  const sz=card.querySelector(".hero-sz");
+  if(sz){
+   sz.innerHTML=ic(compact?"expand":"collapse");
+   if(!reduced){sz.classList.remove("pop");void sz.offsetWidth;sz.classList.add("pop");}
+  }
+ };
+ if(reduced){applyState();return;}
+ if(card._heroTimer){clearTimeout(card._heroTimer);card._heroTimer=null;card.style.height="";card.style.transition="";}
+ const prevH=card.getBoundingClientRect().height;
+ const sibs=[...document.querySelectorAll("#app main > [data-hs='1'], #app main > .home-sort-wrap, #app main > .by, #app main > .by-links")].filter(el=>el.offsetParent!==null);
+ const first=new Map();
+ if(typeof layoutClearFlip==="function")layoutClearFlip(sibs);
+ sibs.forEach(el=>first.set(el,el.getBoundingClientRect()));
+ applyState();
+ const nextH=card.getBoundingClientRect().height;
+ if(Math.abs(nextH-prevH)>1){
+  card.style.transition="none";
+  card.style.height=prevH+"px";
+  void card.offsetHeight;
+  card.style.transition="height .32s cubic-bezier(.22,1,.36,1),padding .28s cubic-bezier(.22,1,.36,1),margin-bottom .28s cubic-bezier(.22,1,.36,1)";
+  card.style.height=nextH+"px";
+  card._heroTimer=setTimeout(()=>{
+   card.style.height="";
+   card.style.transition="";
+   card._heroTimer=null;
+  },340);
+ }
+ if(sibs.length&&typeof layoutFlipFromFirst==="function"){
+  layoutFlipFromFirst(sibs,first,320);
+ }
 }
 function layEditCardHtml(scope,id,idx,total,title,innerHtml,cls,onClick){
  if(!layoutEditMode)return `<button class="${cls}" onclick="${onClick}">${innerHtml}${ic("chev")}</button>`;
@@ -1462,7 +1503,7 @@ ${grid}<div class="hcl"><span><i class="e"></i>عيد</span><span><i class="f"><
 <details class="khd"${HD?" open":""}><summary>ضبط التقويم</summary><p class="note" style="margin:0 0 4px;text-align:start">يعتمد التقويم على حساب أم القرى، وقد يختلف عن إعلان الرؤية في بلدك بيومٍ أو يومين. اختر التصحيح ليطابق تقويم بلدك.</p><div class="hcc">${[-2,-1,0,1,2].map(n=>`<button class="chip${n==HJO?" on":""}" onclick="hcOff(${n})">${n>0?"+"+n:n<0?"−"+(-n):"بلا تصحيح"}</button>`).join("")}</div></details>
 <p class="note">التواريخ محسوبة ولا تغني عن إعلان الجهة الرسمية لبداية الأشهر. وتواريخ بعض المناسبات التاريخية مشهورة وليست قطعية.</p>`}
 const hcR=()=>{const e=G("hcv");if(e)e.innerHTML=hcBody()};
-function hcOff(n){HJO=n;ls.set("hjo",n);HC=null;HD=1;hcR();toast("تم ضبط التقويم")}
+function hcOff(n){HJO=n;ls.set("hjo",n);HC=null;HD=1;hcR();if(typeof widgetSyncState==="function")widgetSyncState();toast("تم ضبط التقويم")}
 function hcView(){HC=null;HD=0;return tbar("التقويم الهجري")+`<div id="hcv">${hcBody()}</div>`}
 const TRAP_BG_SEL="#app,.tabbar,#zad-fab-wrap";
 const TRAP_F_SEL='a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])';
@@ -1643,7 +1684,7 @@ function qStart(){
  const p=(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function")?DeviceOrientationEvent.requestPermission().catch(()=>"denied"):Promise.resolve("granted");
  p.then(r=>{if(r==="granted")qListen();else toast("لم يُسمح باستخدام البوصلة")});
  if(!navigator.geolocation){toast("الموقع غير مدعوم");return}
- navigator.geolocation.getCurrentPosition(x=>{ls.set("loc",[x.coords.latitude,x.coords.longitude]);qSet();draw();qListen()},()=>toast("تعذّر تحديد الموقع"),{timeout:15000,maximumAge:3600000})}
+ navigator.geolocation.getCurrentPosition(x=>{const c=[x.coords.latitude,x.coords.longitude];ls.set("loc",c);qSet();if(typeof locResolve==="function")locResolve(c[0],c[1],true);if(typeof widgetSyncState==="function")widgetSyncState();draw();qListen()},()=>toast("تعذّر تحديد الموقع"),{timeout:15000,maximumAge:3600000})}
 let dp=null;
 const stand=()=>zadIsNativeApp()||matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 const isIos=/iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -1715,7 +1756,72 @@ let ptT=null,ptBusy=false,ptErr="",ptC={},ptNx=0,ptDk="";
 const p2=n=>ar(Math.floor(n/10))+ar(n%10);
 const hm=ms=>{const d=new Date(ms);return p2(d.getHours())+":"+p2(d.getMinutes())};
 const hms=s=>p2(Math.floor(s/3600))+":"+p2(Math.floor(s%3600/60))+":"+p2(s%60);
-const dgr=(v,a,b)=>ar(+Math.abs(v).toFixed(2))+"° "+(v>=0?a:b);
+let _locResBusyKey="";
+function locDisplayName(){
+ const l=ls.get("loc",null);
+ if(!l)return "";
+ const key=window.ZadWidgets&&typeof window.ZadWidgets.locCoordKey==="function"
+  ?window.ZadWidgets.locCoordKey(l[0],l[1])
+  :(Number(l[0]).toFixed(2)+","+Number(l[1]).toFixed(2));
+ const saved=ls.get("locInfo",null);
+ if(saved&&saved.key===key&&saved.label&&!/[0-9]+\.[0-9]+/.test(saved.label)&&!/[°]|شمالًا|جنوبًا|شرقًا|غربًا/.test(saved.label)){
+  return saved.label;
+ }
+ let tz="";
+ try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}
+ if(window.ZadWidgets&&typeof window.ZadWidgets.fallbackLocationByTimezone==="function"){
+  return window.ZadWidgets.fallbackLocationByTimezone(tz);
+ }
+ return "مدينتك الحالية";
+}
+async function locResolve(lat,lng,force){
+ if(!Number.isFinite(Number(lat))||!Number.isFinite(Number(lng)))return "";
+ const key=window.ZadWidgets&&typeof window.ZadWidgets.locCoordKey==="function"
+  ?window.ZadWidgets.locCoordKey(lat,lng)
+  :(Number(lat).toFixed(2)+","+Number(lng).toFixed(2));
+ const prev=ls.get("locInfo",null);
+ if(!force&&prev&&prev.key===key&&prev.label)return prev.label;
+ if(_locResBusyKey===key&&!force)return "";
+ _locResBusyKey=key;
+ let label="";
+ const fmt=(c,s,co)=>window.ZadWidgets&&typeof window.ZadWidgets.formatLocationName==="function"
+  ?window.ZadWidgets.formatLocationName(c,s,co)
+  :[c,s||co].filter(Boolean).join("، ");
+ try{
+  const plug=typeof widgetPlugin==="function"?widgetPlugin():null;
+  if(plug&&typeof plug.reverseGeocode==="function"){
+   const r=await plug.reverseGeocode({lat:Number(lat),lng:Number(lng)});
+   if(r&&r.ok)label=fmt(r.city,r.state,r.country)||String(r.label||"").trim();
+  }
+ }catch(e){}
+ if(!label&&navigator.onLine!==false){
+  try{
+   const r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lng)}&localityLanguage=ar`);
+   if(r&&r.ok){
+    const j=await r.json();
+    label=fmt(j.city||j.locality,j.principalSubdivision,j.countryName);
+   }
+  }catch(e){}
+ }
+ if(!label&&navigator.onLine!==false){
+  try{
+   const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&accept-language=ar&zoom=10`);
+   if(r&&r.ok){
+    const j=await r.json();
+    const a=(j&&j.address)||{};
+    label=fmt(a.city||a.town||a.village||a.municipality||a.county,a.state||a.region||a.province,a.country);
+   }
+  }catch(e){}
+ }
+ _locResBusyKey="";
+ if(label){
+  ls.set("locInfo",{key,label});
+  ptRender();
+  if(typeof widgetSyncState==="function")widgetSyncState();
+  if(V.s==="notif")draw({noFade:true});
+ }
+ return label;
+}
 function ptDay(d){const l=ls.get("loc",null);if(!l)return null;const k=pmKey(),pa=paKey(),id=d.toDateString()+"|"+l+"|"+k+"|"+pa;
  if(!(id in ptC)){if(Object.keys(ptC).length>5)ptC={};ptC[id]=pmCalc(l[0],l[1],d,PM[k],k=="uq"&&isRam(d),pa==="hanafi"?2:1)}return ptC[id]}
 function ptNext(){const n=new Date(),t=ptDay(n);if(!t)return null;
@@ -1731,7 +1837,7 @@ function ptRender(){const e=G("pt");if(!e)return;const l=ls.get("loc",null),er=p
  <p class="note">${new Intl.DateTimeFormat("ar-EG-u-nu-latn",{weekday:"long",day:"numeric",month:"long"}).format(n)}</p>
  <div class="pf"><label for="pm">طريقة الحساب</label><select class="sel" id="pm" onchange="pmSet(this.value)"><option value="auto"${PM[cur]?"":" selected"}>تلقائي – ${esc(PM[au].n)}</option>${Object.keys(PM).map(k=>`<option value="${k}"${k==cur?" selected":""}>${esc(PM[k].n)}</option>`).join("")}</select></div>
  <div class="pf"><span class="pf-lbl" id="pa-lbl">مذهب صلاة العصر</span><div class="pa-seg" role="group" aria-labelledby="pa-lbl"><button type="button" class="pa-btn${pa==="shafi"?" on":""}" aria-pressed="${pa==="shafi"}" onclick="paSet('shafi')">شافعي</button><button type="button" class="pa-btn${pa==="hanafi"?" on":""}" aria-pressed="${pa==="hanafi"}" onclick="paSet('hanafi')">حنفي</button></div>${pmCur==="kar"?`<p class="note pa-note">غالبًا يُستخدم مع العصر الحنفي</p>`:""}</div>
- <p class="note" style="margin-top:14px">الموقع: ${dgr(l[0],"شمالًا","جنوبًا")}، ${dgr(l[1],"شرقًا","غربًا")}</p>${er}
+ <p class="note" id="pt-loc-lbl" style="margin-top:14px">الموقع: ${esc(locDisplayName())}</p>${er}
  <div class="pt-acts"><button class="ghost" onclick="ptLocate()"${ptBusy?" disabled":""}>${ptBusy?"جارٍ تحديد الموقع…":"تحديث الموقع"}</button><button class="ghost" onclick="go('notif')">تنبيهات الصلاة</button></div>`}
 function pmSet(v){ls.set("pm",v);ptC={};ptRender();if(typeof notifSyncSchedule==="function")notifSyncSchedule(true);if(typeof widgetSyncState==="function")widgetSyncState()}
 function paSet(v){ls.set("pa",v==="hanafi"?"hanafi":"shafi");ptC={};ptRender();if(typeof notifSyncSchedule==="function")notifSyncSchedule(true);if(typeof widgetSyncState==="function")widgetSyncState()}
@@ -1740,7 +1846,7 @@ function ptLocate(sil){
  if(!sil){ptBusy=true;ptErr="";ptRender()}
  navigator.geolocation.getCurrentPosition(x=>{
   const o=ls.get("loc",null),c=[x.coords.latitude,x.coords.longitude],ch=!o||Math.abs(o[0]-c[0])>.005||Math.abs(o[1]-c[1])>.005;
-  ls.set("loc",c);ls.set("locT",Date.now());ptBusy=false;ptErr="";if(ch||!sil)ptRender();if(ch&&typeof notifSyncSchedule==="function")notifSyncSchedule(true);if(typeof widgetSyncState==="function")widgetSyncState();if(V.s==="notif")draw()},
+  ls.set("loc",c);ls.set("locT",Date.now());ptBusy=false;ptErr="";if(ch||!sil)ptRender();locResolve(c[0],c[1],ch);if(ch&&typeof notifSyncSchedule==="function")notifSyncSchedule(true);if(typeof widgetSyncState==="function")widgetSyncState();if(V.s==="notif")draw()},
  e=>{ptBusy=false;if(!sil)ptErr=e&&e.code===1?"لم يُسمح بالوصول إلى الموقع. فعّل إذن الموقع لهذا التطبيق من إعدادات المتصفح ثم أعد المحاولة.":"تعذّر تحديد الموقع. تأكد من تفعيل خدمة الموقع (GPS) ثم حاول مجددًا.";ptRender()},
  {timeout:15000,maximumAge:sil?36e5:0})}
 /* تحديث الموقع تلقائيًا عند فتح التطبيق إن كان الإذن ممنوحًا مسبقًا */
@@ -1751,7 +1857,7 @@ function ptTick(){const e=G("pcd");if(!e)return;
  if(Date.now()>=ptNx||ptDk!==new Date().toDateString()){ptRender();return}
  e.textContent=hms(Math.ceil((ptNx-Date.now())/1e3))}
 function ptStop(){clearInterval(ptT);ptT=null}
-function ptStart(){ptStop();ptRender();ptT=setInterval(ptTick,1000);ptAuto()}
+function ptStart(){ptStop();ptRender();ptT=setInterval(ptTick,1000);ptAuto();const l=ls.get("loc",null);if(l){const key=window.ZadWidgets&&typeof window.ZadWidgets.locCoordKey==="function"?window.ZadWidgets.locCoordKey(l[0],l[1]):(Number(l[0]).toFixed(2)+","+Number(l[1]).toFixed(2));const info=ls.get("locInfo",null);if(!info||info.key!==key||!info.label)locResolve(l[0],l[1],false)}}
 
 function setTheme(t){
  const d=document.documentElement;
@@ -4084,7 +4190,7 @@ ${permHint}${locHint}
 <p class="label">مواقيت الصلاة</p>
 <div class="ntf-card">
  <div class="ntf-row">
-  <div class="ntf-row-info"><b>تنبيهات الصلوات الخمس</b><small>${loc?"مربوطة بمواقيت مدينتك الحالية":"تتطلب تحديد الموقع لحساب المواقيت"}</small></div>
+  <div class="ntf-row-info"><b>تنبيهات الصلوات الخمس</b><small>${loc?"مربوطة بمواقيت "+esc(locDisplayName()):"تتطلب تحديد الموقع لحساب المواقيت"}</small></div>
   ${notifSwitch(notifSettings.prayer.enabled,"notifTogglePrayerMaster()","تفعيل تنبيهات الصلوات الخمس")}
  </div>
  <div class="pf ntf-pf">
@@ -4115,6 +4221,16 @@ ${permHint}${locHint}
  <div class="ntf-wth" role="radiogroup" aria-label="لون بطاقات الويدجت">
   ${WIDGET_THEME_OPTS.map(([val,lbl])=>`<button type="button" class="chip${loadWidgetTheme()===val?" on":""}" role="radio" aria-checked="${loadWidgetTheme()===val?"true":"false"}" onclick="widgetSetTheme('${val}')">${lbl}</button>`).join("")}
  </div>
+ <div class="ntf-row ntf-wsep">
+  <div class="ntf-row-info"><b>إضافة الويدجتس للشاشة الرئيسية</b><small>أضف ويدجتس حسنة مباشرة إلى شاشة هاتفك الرئيسية.</small></div>
+ </div>
+ <div class="ntf-wpins">
+  <button type="button" class="ntf-wpin" onclick="widgetPin('prayer')"><span>مواقيت الصلاة</span>${ic("plus")}</button>
+  <button type="button" class="ntf-wpin" onclick="widgetPin('cal')"><span>التقويم الهجري</span>${ic("plus")}</button>
+  <button type="button" class="ntf-wpin" onclick="widgetPin('dua')"><span>دعاء اليوم</span>${ic("plus")}</button>
+  <button type="button" class="ntf-wpin" onclick="widgetPin('adhkar')"><span>أذكارك</span>${ic("plus")}</button>
+ </div>
+ <p class="ntf-wp-note" id="ntf-wp-note" hidden></p>
 </div>
 <p class="label">نسخة احتياطية</p>
 <div class="ntf-card">
@@ -4124,15 +4240,6 @@ ${permHint}${locHint}
  <div class="ntf-wth">
   <button type="button" class="chip on" onclick="backupExport()">تصدير</button>
   <button type="button" class="chip" onclick="backupImportAsk()">استيراد</button>
- </div>
-</div>
-<p class="label">تخصيص الواجهة</p>
-<div class="ntf-card">
- <div class="ntf-row">
-  <div class="ntf-row-info"><b>ترتيب البطاقات والأقسام</b><small>أعد ترتيب بطاقات الصفحة الرئيسية والمكتبة وأقسام الأذكار والأدعية كما يناسبك.</small></div>
- </div>
- <div class="ntf-wth">
-  <button type="button" class="chip on" onclick="layoutOpen('home')">تخصيص الترتيب</button>
  </div>
 </div>
 <input type="file" id="bk-file" accept=".json,application/json" hidden onchange="backupFilePicked(this)">`;
@@ -4329,13 +4436,40 @@ function widgetSetTheme(mode){
  widgetSyncState();
  if(V.s==="notif")draw();
 }
+const WIDGET_KIND_NAMES={prayer:"مواقيت الصلاة",cal:"التقويم الهجري",dua:"دعاء اليوم",adhkar:"أذكارك"};
+async function widgetPin(rawKind){
+ const kind=window.ZadWidgets&&typeof window.ZadWidgets.normalizeWidgetKind==="function"?window.ZadWidgets.normalizeWidgetKind(rawKind):rawKind;
+ if(!kind)return;
+ vib(8);
+ const label=WIDGET_KIND_NAMES[kind]||"حسنة";
+ const note=G("ntf-wp-note");
+ const showNote=txt=>{if(note){note.textContent=txt;note.hidden=false;}};
+ const plug=widgetPlugin();
+ if(plug&&typeof plug.pinWidget==="function"){
+  try{
+   const res=await plug.pinWidget({kind});
+   if(res&&res.ok){
+    toast(`تم إرسال طلب إضافة ويدجت ${label} للشاشة الرئيسية`);
+    if(note)note.hidden=true;
+    return;
+   }
+  }catch(e){}
+  showNote(`لإضافة ويدجت «${label}» يدويًا: اضغط مطولًا على الشاشة الرئيسية لهاتفك ثم اختر «الأدوات (Widgets)» > حسنة.`);
+  toast("استخدم قائمة الأدوات (Widgets) على الشاشة الرئيسية");
+  return;
+ }
+ showNote(`تتوفر إضافات الشاشة الرئيسية داخل تطبيق أندرويد (APK): اضغط مطولًا على الشاشة الرئيسية > الأدوات (Widgets) > حسنة واختر «${label}».`);
+ toast("ميزة الويدجتس متاحة داخل تطبيق أندرويد (APK)");
+}
 function widgetSyncState(){
  const plug=widgetPlugin();
  if(!plug||typeof plug.syncState!=="function"||!window.ZadWidgets)return;
  try{
   const payload=window.ZadWidgets.buildWidgetSyncPayload({
    loc:ls.get("loc",null),
+   locName:locDisplayName(),
    pmKey:pmKey(),
+   hjo:HJO,
    dayKey:today(),
    appTheme:widgetAppTheme(),
    widgetTheme:loadWidgetTheme(),
@@ -4363,6 +4497,10 @@ function widgetOpenTarget(raw){
  const target=window.ZadWidgets.normalizeWidgetTarget(raw);
  if(!target)return false;
  widgetDismissOverlays();
+ if(target==="cal"){
+  go("cal");
+  return true;
+ }
  if(target==="daily"){
   V.g=auto();
   go("daily");

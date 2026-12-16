@@ -217,13 +217,13 @@ function configureAndroidProject(rootDir = path.resolve(__dirname, '..')) {
 
   if (fs.existsSync(manifestPath)) {
     const finalManifest = fs.readFileSync(manifestPath, 'utf8');
-    for (const cls of ['PrayerWidgetProvider', 'DuaWidgetProvider', 'AdhkarWidgetProvider']) {
+    for (const cls of ['PrayerWidgetProvider', 'CalendarWidgetProvider', 'DuaWidgetProvider', 'AdhkarWidgetProvider']) {
       if (!finalManifest.includes(cls)) {
         throw new Error(`Missing widget receiver ${cls} in ${manifestPath}`);
       }
     }
     const exportedCount = (finalManifest.match(/android:exported="true"/g) || []).length;
-    if (exportedCount < 3) {
+    if (exportedCount < 4) {
       throw new Error(`Expected exported=true on widget receivers in ${manifestPath}`);
     }
   }
