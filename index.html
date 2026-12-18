@@ -1883,7 +1883,7 @@ const ZAD_QPS=[
 let zadUserId="default";
 let zadStore={version:1,activeId:null,conversations:[]};
 let zadUsageState=null;
-let zadUsageTimer=null,zadConfigFetchedAt=0;
+let zadUsageTimer=null,zadConfigFetchedAt=0,zadModelTag="";
 let zadMsgs=[];
 function zadSyncMsgs(){
  zadMsgs=window.ZadHistory?window.ZadHistory.getConversationMessages(zadStore,zadStore.activeId):[];
@@ -1990,6 +1990,7 @@ async function zadSyncUsageConfig(){
   const cfg=await res.json().catch(()=>null);
   if(!cfg)return;
   apkCheckedRemote=true;
+  if(typeof cfg.modelTag==="string")zadModelTag=cfg.modelTag.trim();
   if(typeof cfg.apkVersion==="string")apkServerVersion=cfg.apkVersion.trim();
   if(typeof cfg.apkUrl==="string"&&cfg.apkUrl.trim()){
    apkCachedUrl=cfg.apkUrl.trim();
@@ -2491,7 +2492,7 @@ async function zadSend(overrideText,isRetry){
    const hdrRetry=parseInt(res.headers&&res.headers.get?res.headers.get("Retry-After"):"",10);
    const retryAfterSeconds=Number.isFinite(Number(data.retryAfterSeconds))&&Number(data.retryAfterSeconds)>0?Math.ceil(Number(data.retryAfterSeconds)):(Number.isFinite(hdrRetry)&&hdrRetry>0?hdrRetry:0);
    if(res.status===429&&window.ZadUsage){
-    zadUsageState=window.ZadUsage.recordUpstreamBlock(zadUsageState,retryAfterSeconds||15,data.code||"QUOTA_EXHAUSTED");
+    zadUsageState=window.ZadUsage.recordUpstreamBlock(zadUsageState,retryAfterSeconds||15,data.code||"QUOTA_EXHAUSTED",Date.now(),zadModelTag);
     if(data.dailyTokenLimit)zadUsageState.limit=Number(data.dailyTokenLimit);
     if(data.resetAt)zadUsageState.resetAt=Number(data.resetAt);
     zadSaveUsage();
